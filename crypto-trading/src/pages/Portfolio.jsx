@@ -61,8 +61,8 @@ function Portfolio() {
 
   if (visibleHoldings.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-        <p className="text-sm text-zinc-700">
+      <div className="rounded-2xl border border-line bg-surface p-4 ">
+        <p className="text-sm text-fg-muted">
           {holdings.length === 0
             ? "No cryptocurrency yet, buy some on the Market page."
             : "All of your positions are below $10 and are currently hidden. You can show them again in Settings."}
@@ -91,7 +91,7 @@ function Portfolio() {
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm space-y-2">
+    <div className="rounded-2xl border border-line bg-surface p-4  space-y-2">
       <PortfolioHeader
         totalValue={holdingsValue}
         change24hPct={change24hPct}
@@ -100,7 +100,7 @@ function Portfolio() {
       />
 
       {showPortfolioSummary && summaryText && (
-        <p className="text-xs text-zinc-500">{summaryText}</p>
+        <p className="text-xs text-fg-muted">{summaryText}</p>
       )}
 
       <HoldingsTable holdings={visibleHoldings} onSell={handleSell} />

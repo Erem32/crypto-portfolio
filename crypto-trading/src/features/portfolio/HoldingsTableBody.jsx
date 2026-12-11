@@ -2,7 +2,7 @@ import HoldingsTableRow from "./HoldingsTableRow";
 
 function HoldingsTableBody({ holdings, onSell }) {
   return (
-    <tbody className="divide-y divide-zinc-100 text-zinc-800">
+    <tbody className="divide-y divide-line text-fg">
       {holdings.map((holding) => (
         <HoldingsTableRow
           holding={holding}

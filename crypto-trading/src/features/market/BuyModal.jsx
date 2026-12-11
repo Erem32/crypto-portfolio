@@ -1,5 +1,18 @@
 import { useState } from "react";
 import { buyCoin } from "../../../api/apiOrders";
+import { formatPrice, formatUSD } from "../../lib/format";
+import { Button } from "../../ui/Button";
+import CoinIcon from "../../ui/CoinIcon";
+import { Field } from "../../ui/Field";
+import Modal from "../../ui/Modal";
+import SummaryRows from "../../ui/SummaryRows";
+
+// Quantities are stored with up to 10 decimals; round "Max" down to stay
+// within the available cash.
+function floorTo(value, decimals) {
+  const factor = 10 ** decimals;
+  return Math.floor(value * factor) / factor;
+}
 
 function BuyModal({ coin, open, cash, onClose, onConfirm }) {
   const [quantity, setQuantity] = useState("");
@@ -8,150 +21,109 @@ function BuyModal({ coin, open, cash, onClose, onConfirm }) {
 
   if (!open || !coin) return null;
 
-  const numericQty = Number(quantity) || 0;
+  const qty = Number(quantity) || 0;
   const price = coin.priceUSD ?? 0;
-  const estimatedTotal = numericQty * price;
+  const total = qty * price;
   const safeCash = typeof cash === "number" ? cash : 0;
-  const remainingAfter = safeCash - estimatedTotal;
-  const willExceedCash = estimatedTotal > safeCash;
+  const exceedsCash = total > safeCash;
+
+  function close() {
+    setQuantity("");
+    setError("");
+    onClose();
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
-    if (!numericQty || numericQty <= 0) {
-      setError("Enter a quantity greater than 0");
+    if (qty <= 0) {
+      setError("Enter a quantity greater than 0.");
       return;
     }
-
-    if (willExceedCash) {
-      setError("Not enough cash to complete this purchase");
-      return;
-    }
+    if (exceedsCash) return;
 
     try {
       setIsSubmitting(true);
-      const tx = await buyCoin({
-        symbol: coin.symbol,
-        quantity: numericQty,
-      });
-
-      if (onConfirm) onConfirm(tx);
-      onClose();
+      const tx = await buyCoin({ symbol: coin.symbol, quantity: qty });
+      onConfirm?.(tx);
+      close();
     } catch (err) {
-      setError(err.message || "Something went wrong while buying");
+      setError(err.message || "Something went wrong while buying.");
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50">
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
-        onClick={onClose}
-      />
-      <div className="absolute inset-0 grid place-items-center p-4">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="buy-title"
-          className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl"
-        >
-          <div className="mb-4 flex items-center justify-between">
-            <h3 id="buy-title" className="text-lg font-semibold text-zinc-900">
-              Buy {coin.symbol}
-            </h3>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="size-9 rounded-lg text-zinc-500 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              ✕
-            </button>
-          </div>
-
-          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-            <div>
-              <label className="text-sm font-medium text-zinc-700">
-                Symbol
-              </label>
-              <input
-                readOnly
-                value={coin.symbol}
-                className="mt-1 w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-zinc-700">
-                Price (USD)
-              </label>
-              <input
-                readOnly
-                value={price}
-                className="mt-1 w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-zinc-700">
-                Quantity
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.0001"
-                placeholder="0.00"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div className="rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-700 tabular-nums space-y-1">
-              <div>Available cash: ${safeCash.toFixed(2)}</div>
-              <div>
-                Estimated total:{" "}
-                {numericQty > 0 ? `$${estimatedTotal.toFixed(2)}` : "--"}
-              </div>
-              {numericQty > 0 && (
-                <div>Remaining after trade: ${remainingAfter.toFixed(2)}</div>
-              )}
-            </div>
-
-            {willExceedCash && (
-              <div className="text-sm text-red-600">
-                Not enough cash to complete this purchase.
-              </div>
-            )}
-
-            {error && !willExceedCash && (
-              <div className="text-sm text-red-600">{error}</div>
-            )}
-
-            <div className="mt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-zinc-700 hover:bg-zinc-50"
-                disabled={isSubmitting}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="h-10 rounded-lg bg-indigo-600 px-4 font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
-                disabled={isSubmitting || !quantity || willExceedCash}
-              >
-                {isSubmitting ? "Buying..." : "Confirm Buy"}
-              </button>
-            </div>
-          </form>
+    <Modal open={open} onClose={close} title={`Buy ${coin.symbol}`}>
+      <div className="mb-5 flex items-center gap-3">
+        <CoinIcon src={coin.logoUrl} symbol={coin.symbol} className="size-10" />
+        <div>
+          <p className="text-sm font-medium text-fg">{coin.name}</p>
+          <p className="num text-sm text-fg-muted">{formatPrice(price)}</p>
         </div>
       </div>
-    </div>
+
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <Field
+          id="buy-quantity"
+          label="Quantity"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="any"
+          placeholder="0.00"
+          autoFocus
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+          error={
+            exceedsCash ? "Not enough cash for this order." : error || undefined
+          }
+          trailing={
+            <button
+              type="button"
+              onClick={() =>
+                price > 0 && setQuantity(String(floorTo(safeCash / price, 6)))
+              }
+              className="text-xs font-medium text-accent-strong hover:text-fg"
+            >
+              Max
+            </button>
+          }
+        />
+
+        <SummaryRows
+          rows={[
+            { label: "Available cash", value: formatUSD(safeCash) },
+            {
+              label: "Estimated total",
+              value: qty > 0 ? formatUSD(total) : "—",
+              strong: true,
+            },
+            {
+              label: "Cash after order",
+              value: qty > 0 ? formatUSD(safeCash - total) : "—",
+              tone: exceedsCash ? "loss" : undefined,
+            },
+          ]}
+        />
+
+        <div className="flex gap-2 pt-1">
+          <Button variant="secondary" className="flex-1" onClick={close} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="gain"
+            className="flex-1"
+            disabled={isSubmitting || qty <= 0 || exceedsCash}
+          >
+            {isSubmitting ? "Buying…" : `Buy ${coin.symbol}`}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

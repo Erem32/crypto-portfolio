@@ -5,7 +5,7 @@ function Sparkline({ data }) {
     return (
       <div
         aria-label="sparkline (no data)"
-        className="h-8 w-24 rounded bg-zinc-100 flex items-center justify-center text-[10px] text-zinc-400"
+        className="h-8 w-24 rounded bg-surface-2 flex items-center justify-center text-[10px] text-fg-subtle"
       >
         —
       </div>
@@ -21,7 +21,7 @@ function Sparkline({ data }) {
   const first = data[0];
 
   // Color based on trend
-  const color = last > first ? "#16a34a" : last < first ? "#dc2626" : "#a1a1aa"; // green / red / gray
+  const color = last > first ? "#2ebd85" : last < first ? "#f6465d" : "#5f6d7e"
 
   const points = data.map((value, i) => {
     const x = (i / (data.length - 1)) * (w - 4) + 2; // small padding
@@ -47,7 +47,7 @@ function Sparkline({ data }) {
           y1={h - 2}
           x2={w}
           y2={h - 2}
-          stroke="#e4e4e7"
+          stroke="#1f2935"
           strokeWidth="1"
         />
         {/* main line */}

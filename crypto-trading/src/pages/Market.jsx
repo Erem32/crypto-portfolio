@@ -44,7 +44,7 @@ function MarketPage() {
   if (error) return <p>{error.message}</p>;
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+    <section className="rounded-2xl border border-line bg-surface p-4 ">
       <MarketHeader search={search} onSearchChange={setSearch} />
       <MarketTable coins={filtered} loading={isLoading} onBuy={handleBuy} />
       <BuyModal

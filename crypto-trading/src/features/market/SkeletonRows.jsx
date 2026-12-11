@@ -4,7 +4,7 @@ function SkeletonRows({ rows = 8 }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-10 w-full animate-pulse rounded bg-zinc-100"
+          className="h-10 w-full animate-pulse rounded bg-surface-2"
         />
       ))}
     </div>
