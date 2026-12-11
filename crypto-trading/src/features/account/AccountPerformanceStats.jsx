@@ -1,76 +1,44 @@
-import { useEffect, useState } from "react";
-import { usePortfolioWithPrices } from "../../../api/usePortfolioWithPrices";
-import { getRecentTransactions } from "../../../api/apiTransactions";
+import { usePortfolio } from "../../../api/apiPortfolio";
+import { formatSignedUSD, formatUSD, toneOf } from "../../lib/format";
+import Change from "../../ui/Change";
+import Skeleton from "../../ui/Skeleton";
 import Stat from "../../ui/Stat";
-import { formatUSD } from "../../lib/format";
-function AccountPerformanceStats({ user }) {
-  const { totalValue: portfolioValue = 0 } = usePortfolioWithPrices();
-  const cash = user?.cash_usd ?? 0;
-  const netWorth = cash + portfolioValue;
 
-  const STARTING_CAPITAL = 10000;
-  const profit = netWorth - STARTING_CAPITAL;
-  const profitTone =
-    profit > 0 ? "positive" : profit < 0 ? "negative" : "neutral";
+// Every account starts with this much simulated cash (see the backend).
+const STARTING_CAPITAL = 10_000;
 
-  const [tradeStats, setTradeStats] = useState({
-    totalVolume: 0,
-    tradeCount: 0,
-  });
+function AccountPerformanceStats({ transactions }) {
+  const { summary, loading } = usePortfolio({ refresh: false });
 
-  useEffect(() => {
-    async function loadTradeStats() {
-      try {
-        const tx = await getRecentTransactions(100);
-        const totalVolume = tx.reduce(
-          (sum, t) => sum + (t.total_value_usd ?? 0),
-          0
-        );
-        setTradeStats({
-          totalVolume,
-          tradeCount: tx.length,
-        });
-      } catch (err) {
-        console.error("Failed to load trade stats", err);
-      }
-    }
+  if (loading || !summary) {
+    return (
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-[106px] rounded-xl" />
+        ))}
+      </div>
+    );
+  }
 
-    if (user) {
-      loadTradeStats();
-    }
-  }, [user]);
+  const totalReturn = summary.net_worth_usd - STARTING_CAPITAL;
+  const volume = transactions.reduce((sum, t) => sum + t.total_value_usd, 0);
 
   return (
-    <section>
-      <h2 className="text-sm font-semibold text-fg mb-2">
-        Account performance
-      </h2>
-
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <Stat
-          label="Starting capital"
-          value={`${formatUSD(STARTING_CAPITAL)}`}
-        />
-
-        <Stat label="Current net worth" value={`${formatUSD(netWorth)}`} />
-
-        <Stat
-          label="Total profit"
-          tone={profitTone}
-          value={`${profit >= 0 ? "+" : "-"}${formatUSD(Math.abs(profit))}`}
-        />
-
-        <Stat
-          label="Total trade volume"
-          value={`${formatUSD(tradeStats.totalVolume)}`}
-        />
-
-        <Stat
-          label="Total trades"
-          value={tradeStats.tradeCount.toString()}
-        />
-      </dl>
-    </section>
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <Stat label="Starting capital" value={formatUSD(STARTING_CAPITAL)} />
+      <Stat label="Net worth" value={formatUSD(summary.net_worth_usd)} />
+      <Stat
+        label="Total return"
+        tone={toneOf(totalReturn)}
+        value={formatSignedUSD(totalReturn)}
+        sub={<Change value={(totalReturn / STARTING_CAPITAL) * 100} />}
+      />
+      <Stat
+        label="Recent trades"
+        value={transactions.length.toString()}
+        sub={<span className="num">{formatUSD(volume)} volume</span>}
+      />
+    </dl>
   );
 }
 

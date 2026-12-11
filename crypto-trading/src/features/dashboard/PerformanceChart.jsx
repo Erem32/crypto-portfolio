@@ -1,125 +1,81 @@
+import { useId } from "react";
 import {
-  Line,
-  LineChart,
+  Area,
+  AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  CartesianGrid,
 } from "recharts";
+import { formatCompactUSD, formatUSD } from "../../lib/format";
 
-function PerformanceChart({ points = [], heightClass = "h-56" }) {
-  const data = Array.isArray(points)
-    ? points
-        .map((p, i) => ({
-          i,
-          t: typeof p.t === "number" ? p.t : new Date(p.t ?? p.date).getTime(),
-          y: Number(p.y ?? p.net_worth_usd),
-        }))
-        .filter((d) => Number.isFinite(d.t) && Number.isFinite(d.y))
-        .sort((a, b) => a.t - b.t)
-    : [];
+const formatDay = (ms) =>
+  new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-  if (data.length === 0) {
-    return (
-      <div className="h-40 w-full flex items-center justify-center rounded-xl bg-surface-2 text-sm text-fg-muted">
-        Buy something first
-      </div>
-    );
-  }
-
-  const fmtDate = (ms) =>
-    new Date(ms).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  const fmtDateTime = (ms) => new Date(ms).toLocaleString();
-  const fmtMoney = (v) => `$${Number(v).toFixed(2)}`;
-
-  // --- one tick per calendar day ---
-  const startOfDay = (ms) => {
-    const d = new Date(ms);
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  };
-
-  const xTicks = Array.from(new Set(data.map((d) => startOfDay(d.t)))).sort(
-    (a, b) => a - b
+function ChartTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const { t, y } = payload[0].payload;
+  return (
+    <div className="rounded-lg border border-line-strong bg-surface-2 px-3 py-2 shadow-xl shadow-black/40">
+      <p className="text-[11px] text-fg-muted">{formatDay(t)}</p>
+      <p className="num text-sm font-semibold text-fg">{formatUSD(y)}</p>
+    </div>
   );
+}
 
-  // --- add horizontal padding so line doesn't start at the border ---
-  const firstT = data[0].t;
-  const lastT = data[data.length - 1].t;
-  const span = Math.max(lastT - firstT, 24 * 60 * 60 * 1000); // at least 1 day
-  const pad = span * 0.05; // 5% padding on each side
-
-  const xDomain = [firstT - pad, lastT + pad];
+/** Net worth over time; green when the period ends higher, red otherwise. */
+function PerformanceChart({ points }) {
+  const gradientId = useId();
+  const rising = points[points.length - 1].y >= points[0].y;
+  const color = rising ? "var(--color-gain)" : "var(--color-loss)";
 
   return (
-    <div
-      id="perf-chart"
-      role="region"
-      aria-label="Performance chart"
-      className={`${heightClass} w-full`}
-    >
+    <div role="img" aria-label="Net worth over time" className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart
-          data={data}
-          margin={{ top: 8, right: 16, bottom: 0, left: 56 }}
-        >
-          <CartesianGrid
-            stroke="rgba(0,0,0,0.06)"
-            strokeDasharray="3 3"
-            vertical={false}
-          />
-
+        <AreaChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke="var(--color-line)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="t"
             type="number"
-            domain={xDomain}
-            ticks={xTicks}
-            tickFormatter={fmtDate}
-            minTickGap={28}
-            tickMargin={8}
-            axisLine={false}
-            tickLine={false}
-          />
-
-          <YAxis
-            orientation="left"
+            scale="time"
             domain={["dataMin", "dataMax"]}
-            tickCount={5}
-            tickFormatter={fmtMoney}
-            tickMargin={8}
-            width={72}
+            tickFormatter={formatDay}
+            tick={{ fill: "var(--color-fg-subtle)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
+            minTickGap={32}
           />
-
-          <Line
+          <YAxis
+            dataKey="y"
+            domain={["auto", "auto"]}
+            tickFormatter={formatCompactUSD}
+            tick={{ fill: "var(--color-fg-subtle)", fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+            width={64}
+          />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ stroke: "var(--color-line-strong)" }}
+          />
+          <Area
             type="monotone"
             dataKey="y"
-            stroke="rgb(79,70,229)"
+            stroke={color}
             strokeWidth={2}
-            dot={data.length === 1}
+            fill={`url(#${gradientId})`}
             isAnimationActive={false}
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            dot={false}
+            activeDot={{ r: 4, strokeWidth: 0, fill: color }}
           />
-
-          <Tooltip
-            isAnimationActive={false}
-            cursor={{ stroke: "rgba(0,0,0,0.10)", strokeWidth: 1 }}
-            labelFormatter={(v) => fmtDateTime(v)}
-            formatter={(value) => [fmtMoney(value), "Net worth"]}
-            contentStyle={{
-              borderRadius: 8,
-              borderColor: "rgba(0,0,0,0.08)",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-              fontSize: "12px",
-            }}
-          />
-        </LineChart>
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );

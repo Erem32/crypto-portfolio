@@ -3,12 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { formatUSD } from "../lib/format";
+import { initialsOf } from "../lib/initials";
 import { ButtonLink } from "./Button";
 import Skeleton from "./Skeleton";
-
-function initialsOf(email = "") {
-  return email.slice(0, 2).toUpperCase();
-}
 
 function HeaderProfile() {
   const navigate = useNavigate();

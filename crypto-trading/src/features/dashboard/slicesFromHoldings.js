@@ -1,31 +1,29 @@
-export function slicesFromHoldings(holdings, cashUSD) {
+/**
+ * Allocation slices for the donut chart: the largest positions, then
+ * "Others", plus cash. Values come from the server's market_value_usd.
+ */
+export function slicesFromHoldings(holdings, cashUSD, maxSlices = 5) {
   const list = Array.isArray(holdings) ? holdings : [];
   const cash = Number(cashUSD) || 0;
 
-  if (list.length === 0 && cash === 0) return [];
+  const slices = list
+    .map((h) => ({ label: h.symbol, value: Number(h.market_value_usd) || 0 }))
+    .filter((s) => s.value > 0);
+  if (cash > 0) slices.push({ label: "Cash", value: cash });
 
-  const slices = list.map((holding) => ({
-    label: holding.symbol || holding.name,
-    value: holding.price * holding.quantity,
-  }));
+  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  if (total === 0) return [];
 
-  if (cash > 0) {
-    slices.push({ label: "Cash", value: cash });
-  }
-
-  const total = slices.reduce((sum, x) => sum + x.value, 0);
-
-  const sorted = slices.sort((a, b) => b.value - a.value);
-  const head = sorted.slice(0, 5);
-  const tail = sorted.slice(5);
-  const othersValue = tail.reduce((sum, x) => sum + x.value, 0);
-
+  slices.sort((a, b) => b.value - a.value);
+  const head = slices.slice(0, maxSlices);
+  const othersValue = slices
+    .slice(maxSlices)
+    .reduce((sum, s) => sum + s.value, 0);
   if (othersValue > 0) head.push({ label: "Others", value: othersValue });
 
-  const finalSlices = head.map((x) => ({
-    label: x.label,
-    valueUSD: x.value,
-    pct: (x.value / total) * 100,
+  return head.map((s) => ({
+    label: s.label,
+    valueUSD: s.value,
+    pct: (s.value / total) * 100,
   }));
-  return finalSlices;
 }
