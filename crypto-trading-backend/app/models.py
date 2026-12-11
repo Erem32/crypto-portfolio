@@ -1,14 +1,14 @@
 from sqlalchemy import (
-    Boolean,
     Column,
+    Date,
+    DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
-    DateTime,
     func,
-    Float,
-    Date,
 )
+
 from .db import Base
 
 

@@ -1,13 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Header, Response
-from sqlalchemy.orm import Session
-from .. import schemas, models
-from ..db import get_db
-from ..security import hash_password, decode_access_token
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from ..security import hash_password, verify_password, create_access_token
+from .. import models, schemas
+from ..db import get_db
+from ..security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 
 security = HTTPBearer()
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -30,7 +34,7 @@ def register_user(payload: schemas.UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="User with this email already exists",
-        )
+        ) from None
 
 
 @router.post("/login")
@@ -115,6 +119,6 @@ def change_email(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email is already in use",
-        )
+        ) from None
 
     return current_user

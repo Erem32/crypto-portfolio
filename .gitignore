@@ -4,9 +4,22 @@ crypto-trading/dist
 
 # backend
 crypto-trading-backend/.venv
-crypto-trading-backend/__pycache__
 crypto-trading-backend/*.sqlite3
 
-# general
+# python caches
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# editors
+.idea/
+.vscode/
+
+# local claude code settings
+.claude/settings.local.json
+
+# environment files (examples are committed)
 .env
 .env.*
+!.env.example
