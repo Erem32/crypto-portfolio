@@ -9,7 +9,7 @@ ignore = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
-packages = ["app"]
+packages = ["app", "tests"]
 explicit_package_bases = true
 warn_unused_ignores = true
 warn_redundant_casts = true
@@ -26,4 +26,5 @@ disable_error_code = ["assignment", "arg-type"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra"
