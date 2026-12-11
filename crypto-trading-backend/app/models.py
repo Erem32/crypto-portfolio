@@ -2,6 +2,7 @@ import datetime as dt
 from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     Date,
     DateTime,
     ForeignKey,
@@ -20,6 +21,9 @@ USD = Numeric(18, 2)
 QUANTITY = Numeric(28, 10)
 PRICE = Numeric(28, 10)
 
+# Every new account, demo or registered, starts with this much cash.
+STARTING_CASH_USD = Decimal("10000.00")
+
 
 class Users(Base):
     __tablename__ = "users"
@@ -30,7 +34,11 @@ class Users(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     password_hash: Mapped[str] = mapped_column(String(255))
-    cash_usd: Mapped[Decimal] = mapped_column(USD, default=Decimal("10000.00"))
+    cash_usd: Mapped[Decimal] = mapped_column(USD, default=STARTING_CASH_USD)
+    # Throwaway accounts from "Try the demo", removed after a day.
+    is_demo: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", index=True
+    )
 
 
 class Holdings(Base):
