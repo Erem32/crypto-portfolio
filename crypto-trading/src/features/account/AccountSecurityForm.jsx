@@ -1,6 +1,8 @@
-// src/features/account/AccountSecurityForm.jsx
 import { useState } from "react";
 import { changePassword, changeEmail } from "../../../api/auth";
+import { Button } from "../../ui/Button";
+import { Card, CardHeader } from "../../ui/Card";
+import { Field } from "../../ui/Field";
 
 function AccountSecurityForm({ user, refreshUser }) {
   const [emailInput, setEmailInput] = useState(user?.email ?? "");
@@ -110,68 +112,55 @@ function AccountSecurityForm({ user, refreshUser }) {
     securityType === "success"
       ? "text-gain"
       : securityType === "error"
-      ? "text-loss"
-      : "text-fg-muted";
+        ? "text-loss"
+        : "text-fg-muted";
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6 ">
-      <h2 className="text-sm font-semibold text-fg">Security</h2>
-      <p className="mt-1 text-xs text-fg-muted">
-        Update your email and password for this account.
-      </p>
-
-      <form onSubmit={handleSecuritySubmit} className="mt-4 space-y-4">
-        <div>
-          <label className="block text-xs font-medium text-fg-muted">
-            New email
-          </label>
-          <input
-            type="email"
-            className="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm  focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-            value={emailInput}
-            onChange={(e) => setEmailInput(e.target.value)}
+    <Card>
+      <CardHeader
+        title="Security"
+        description="Change the email or password for this account."
+      />
+      <form onSubmit={handleSecuritySubmit} className="space-y-4 p-4 sm:p-5">
+        <Field
+          id="account-email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          value={emailInput}
+          onChange={(e) => setEmailInput(e.target.value)}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            id="current-password"
+            type="password"
+            label="Current password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+          />
+          <Field
+            id="new-password"
+            type="password"
+            label="New password"
+            autoComplete="new-password"
+            hint="At least 8 characters"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-medium text-fg-muted">
-              Current password
-            </label>
-            <input
-              type="password"
-              className="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm  focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-fg-muted">
-              New password
-            </label>
-            <input
-              type="password"
-              className="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm  focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </div>
-        </div>
-
         {securityMessage && (
-          <p className={`text-xs ${messageColor}`}>{securityMessage}</p>
+          <p role="status" className={`text-sm ${messageColor}`}>
+            {securityMessage}
+          </p>
         )}
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60"
-        >
-          {isSubmitting ? "Saving..." : "Save changes"}
-        </button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Saving…" : "Save changes"}
+        </Button>
       </form>
-    </div>
+    </Card>
   );
 }
 
