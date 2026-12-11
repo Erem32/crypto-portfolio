@@ -18,12 +18,6 @@ warn_redundant_casts = true
 module = ["jose.*", "passlib.*"]
 ignore_missing_imports = true
 
-# The models still use untyped Column() attributes, so mypy sees Column[str]
-# where the routers expect plain values. Remove once models use Mapped[...].
-[[tool.mypy.overrides]]
-module = ["app.routers.*"]
-disable_error_code = ["assignment", "arg-type"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

@@ -1,4 +1,5 @@
 import time
+from decimal import Decimal
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException
@@ -57,7 +58,8 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
             status_code=502, detail="Failed to fetch market data"
         ) from exc
 
-    raw = resp.json()
+    # Parse prices straight into Decimal so they never pass through float.
+    raw = resp.json(parse_float=Decimal)
     coins: list[schemas.MarketCoin] = []
 
     for item in raw:
@@ -72,11 +74,11 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
 
         price = item.get("current_price")
         if price is None:
-            price = 0.0
+            price = Decimal(0)
 
         change_24h = item.get("price_change_percentage_24h")
         if change_24h is None:
-            change_24h = 0.0
+            change_24h = Decimal(0)
 
         sparkline_data = None
         sparkline_obj = item.get("sparkline_in_7d")
@@ -89,8 +91,8 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
             schemas.MarketCoin(
                 symbol=symbol,
                 name=name,
-                priceUSD=float(price),
-                change24hPct=float(change_24h),
+                priceUSD=Decimal(price),
+                change24hPct=Decimal(change_24h),
                 sparkline=sparkline_data,
                 logoUrl=logo_url,
             )
