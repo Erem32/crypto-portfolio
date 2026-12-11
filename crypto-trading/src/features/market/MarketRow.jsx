@@ -4,10 +4,10 @@ import Sparkline from "../../ui/Sparkline";
 function MarketRow({ coin, onBuy }) {
   const pct = coin.change24hPct;
   const pctClass =
-    pct > 0 ? "text-emerald-600" : pct < 0 ? "text-rose-600" : "text-zinc-600";
+    pct > 0 ? "text-gain" : pct < 0 ? "text-loss" : "text-fg-muted";
 
   return (
-    <tr className="hover:bg-zinc-50 transition-colors">
+    <tr className="hover:bg-surface-2 transition-colors">
       {/* Asset */}
       <td className="px-4 py-2">
         <div className="flex items-center    gap-3">
@@ -19,24 +19,24 @@ function MarketRow({ coin, onBuy }) {
             />
           ) : (
             <div
-              className="size-8 rounded-full bg-zinc-200"
+              className="size-8 rounded-full bg-surface-3"
               aria-hidden="true"
             />
           )}
           <div className="flex flex-col">
             <span className="font-medium">{coin.symbol}</span>
-            <span className="text-xs text-zinc-500">{coin.name}</span>
+            <span className="text-xs text-fg-muted">{coin.name}</span>
           </div>
         </div>
       </td>
 
       {/* Price */}
-      <td className="px-4 py-2 text-center tabular-nums">
+      <td className="px-4 py-2 text-center num">
         {formatUSD(coin.priceUSD)}
       </td>
 
       {/* 24h % */}
-      <td className={`px-4 py-2 text-center tabular-nums ${pctClass}`}>
+      <td className={`px-4 py-2 text-center num ${pctClass}`}>
         {pct > 0 ? "+" : ""}
         {pct.toFixed(2)}%
       </td>
@@ -51,7 +51,7 @@ function MarketRow({ coin, onBuy }) {
         <button
           type="button"
           onClick={() => onBuy(coin)}
-          className="h-8 rounded-md bg-indigo-600 px-3 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="h-8 rounded-md bg-accent px-3 text-white hover:bg-accent-strong focus:outline-none focus:ring-2 focus:ring-accent"
         >
           Buy
         </button>

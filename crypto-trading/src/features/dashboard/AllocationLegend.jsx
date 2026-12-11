@@ -1,11 +1,4 @@
-const ALLOCATION_COLORS = [
-  "#4f46e5", // indigo-600
-  "#059669", // emerald-600
-  "#f59e0b", // amber-500
-  "#0ea5e9", // sky-500
-  "#7c3aed", // violet-600
-  "#ef4444", // red-500
-];
+import { ALLOCATION_COLORS } from "./allocationColors";
 
 export default function AllocationLegend({ slices = [] }) {
   return (
@@ -21,9 +14,9 @@ export default function AllocationLegend({ slices = [] }) {
               }}
               aria-hidden
             />
-            <span className="text-sm text-zinc-700">{s.label}</span>
+            <span className="text-sm text-fg-muted">{s.label}</span>
           </div>
-          <span className="text-sm tabular-nums text-zinc-600">
+          <span className="text-sm num text-fg-muted">
             {s.pct.toFixed(1)}%
           </span>
         </li>

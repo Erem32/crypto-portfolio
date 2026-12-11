@@ -1,1 +1,104 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Design tokens. Every colour, font and radius in the app comes from here,
+ * so Tailwind generates utilities such as bg-surface, text-gain or font-mono.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Surfaces, from the page background up to raised elements. */
+  --color-canvas: #07090d;
+  --color-surface: #0d1117;
+  --color-surface-2: #141b24;
+  --color-surface-3: #1b2430;
+
+  /* Borders. */
+  --color-line: #1f2935;
+  --color-line-strong: #2d3a4a;
+
+  /* Text. */
+  --color-fg: #e7edf4;
+  --color-fg-muted: #93a1b2;
+  --color-fg-subtle: #5f6d7e;
+
+  /* Brand accent, and the colours for gains and losses. */
+  --color-accent: #6e74ff;
+  --color-accent-strong: #8a8fff;
+  --color-accent-soft: #6e74ff1f;
+  --color-gain: #2ebd85;
+  --color-gain-soft: #2ebd851f;
+  --color-loss: #f6465d;
+  --color-loss-soft: #f6465d1f;
+  --color-warn: #f0b90b;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Numbers line up in columns and use the monospace font. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/40;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Hide the number input spinners; quantities are typed. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

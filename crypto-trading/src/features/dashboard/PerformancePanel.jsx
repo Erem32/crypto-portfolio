@@ -28,16 +28,16 @@ function PerformancePanel({ className }) {
 
   return (
     <div
-      className={`${className} rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm`}
+      className={`${className} rounded-2xl border border-line bg-surface p-4 `}
     >
       <PerformancePanelHeader period={period} handleChange={onChangePeriod} />
 
       {loading ? (
-        <div className="h-40 flex items-center justify-center text-sm text-zinc-500">
+        <div className="h-40 flex items-center justify-center text-sm text-fg-muted">
           Loading performance…
         </div>
       ) : error ? (
-        <div className="h-40 flex items-center justify-center text-sm text-red-500">
+        <div className="h-40 flex items-center justify-center text-sm text-loss">
           Failed to load performance
         </div>
       ) : (
