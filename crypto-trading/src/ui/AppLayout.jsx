@@ -1,17 +1,19 @@
 import { Outlet } from "react-router";
-import Sidebar from "./Sidebar";
+import BottomNav from "./BottomNav";
 import Header from "./Header";
+import Sidebar from "./Sidebar";
 
 function AppLayout() {
   return (
-    <div className="grid min-h-dvh grid-cols-[26rem_1fr] grid-rows-[auto_1fr]  bg-zinc-100 p-6">
-      <Header className="col-start-2 h-14  border-b border-zinc-200 bg-white px-4 flex items-center justify-between" />
-
-      <Sidebar className="row-start-1 row-span-2 border-r border-zinc-200 bg-white p-4" />
-
-      <main className="row-start-2 col-start-2 bg-white p-6">
-        <Outlet />
-      </main>
+    <div className="min-h-dvh lg:pl-60">
+      <Sidebar />
+      <div className="flex min-h-dvh flex-col">
+        <Header />
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
+          <Outlet />
+        </main>
+      </div>
+      <BottomNav />
     </div>
   );
 }

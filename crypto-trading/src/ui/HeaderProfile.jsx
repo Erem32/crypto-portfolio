@@ -1,114 +1,110 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { formatUSD } from "../lib/format";
+import { ButtonLink } from "./Button";
+import Skeleton from "./Skeleton";
+
+function initialsOf(email = "") {
+  return email.slice(0, 2).toUpperCase();
+}
 
 function HeaderProfile() {
   const navigate = useNavigate();
   const { user, logout, loading } = useAuth();
   const [open, setOpen] = useState(false);
-
   const wrapperRef = useRef(null);
 
-  const cash = user?.cash_usd ?? 0;
-
-  // Close when clicking outside
   useEffect(() => {
-    if (!open) return;
-
-    function handleClickOutside(event) {
-      if (!wrapperRef.current) return;
-
-      if (!wrapperRef.current.contains(event.target)) {
-        setOpen(false);
-      }
+    if (!open) return undefined;
+    function onPointerDown(event) {
+      if (!wrapperRef.current?.contains(event.target)) setOpen(false);
     }
-
-    document.addEventListener("mousedown", handleClickOutside);
-
+    function onKeyDown(event) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
   if (loading) {
-    return (
-      <div className="flex items-center gap-4 animate-pulse">
-        <div className="h-4 w-24 rounded-full bg-zinc-200" />
-        <div className="h-8 w-16 rounded-full bg-zinc-200" />
-        <div className="h-10 w-10 rounded-full bg-zinc-200" />
-      </div>
-    );
+    return <Skeleton className="h-9 w-40" />;
   }
 
   if (!user) {
     return (
-      <button
-        type="button"
-        onClick={() => navigate("/login")}
-        className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
-      >
+      <ButtonLink to="/login" variant="secondary" size="sm">
         Sign in
-      </button>
+      </ButtonLink>
     );
+  }
+
+  function go(path) {
+    setOpen(false);
+    navigate(path);
   }
 
   function handleLogout() {
     logout();
-    setOpen(false);
-    navigate("/login");
-  }
-
-  function handleAccount() {
-    setOpen(false);
-    navigate("/account");
+    go("/login");
   }
 
   return (
-    <div ref={wrapperRef} className="relative flex items-center gap-3">
+    <div ref={wrapperRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-3 px-3 py-1.5 hover:bg-zinc-200"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex items-center gap-3 rounded-lg py-1.5 pr-2 pl-1.5 transition-colors hover:bg-surface-2"
       >
-        <div className="flex flex-col items-start">
-          <p className="max-w-[160px] truncate text-sm font-semibold text-zinc-800">
+        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-accent/80 to-[#9b5cff]/80 text-xs font-semibold text-white">
+          {initialsOf(user.email)}
+        </span>
+        <span className="hidden flex-col items-start sm:flex">
+          <span className="max-w-[180px] truncate text-xs text-fg-muted">
             {user.email}
-          </p>
-          <p className="text-xs text-zinc-500">{formatUSD(cash)}</p>
-        </div>
-
-        <img
-          src="/Avatar.png"
-          alt="Account"
-          className="h-10 w-10 shrink-0 rounded-full object-cover"
-          draggable={false}
-        />
+          </span>
+          <span className="num text-sm font-semibold text-fg">
+            {formatUSD(user.cash_usd ?? 0)}
+          </span>
+        </span>
+        <ChevronDown aria-hidden="true" className="size-4 text-fg-subtle" />
       </button>
 
-      {/* Dropdown menu */}
       {open && (
-        <div className="absolute right-0 top-12 z-20 w-64 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg">
-          <div className="border-b border-zinc-100 px-4 py-3">
-            <p className="text-xs text-zinc-500">Signed in as</p>
-            <p className="truncate text-sm font-medium text-zinc-800">
-              {user.email}
+        <div
+          role="menu"
+          className="absolute right-0 top-12 z-40 w-64 animate-pop-in overflow-hidden rounded-xl border border-line-strong bg-surface-2 shadow-2xl shadow-black/50"
+        >
+          <div className="border-b border-line px-4 py-3">
+            <p className="text-xs text-fg-subtle">Signed in as</p>
+            <p className="truncate text-sm font-medium text-fg">{user.email}</p>
+            <p className="num mt-1 text-xs text-fg-muted sm:hidden">
+              Cash {formatUSD(user.cash_usd ?? 0)}
             </p>
           </div>
-
           <button
             type="button"
-            onClick={handleAccount}
-            className="w-full px-4 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50"
+            role="menuitem"
+            onClick={() => go("/account")}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-fg-muted hover:bg-surface-3 hover:text-fg"
           >
-            Account settings
+            <UserRound aria-hidden="true" className="size-4" />
+            Account
           </button>
-
           <button
             type="button"
+            role="menuitem"
             onClick={handleLogout}
-            className="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50"
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-loss hover:bg-loss-soft"
           >
+            <LogOut aria-hidden="true" className="size-4" />
             Log out
           </button>
         </div>
