@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -8,9 +10,15 @@ from .market import get_market_data
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
+CENT = Decimal("0.01")
 
-def get_cached_coin_per_symbol(symbol: str):
 
+def to_cents(amount: Decimal) -> Decimal:
+    """Round a dollar amount to whole cents, the way the balance is stored."""
+    return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def get_cached_coin_per_symbol(symbol: str) -> schemas.MarketCoin | None:
     coins = get_market_data()
     symbol_upper = symbol.upper()
 
@@ -37,17 +45,8 @@ def buy(
             detail="Symbol not found in current market data",
         )
 
-    unit_price = getattr(coin, "priceUSD", None)
-    if unit_price is None:
-        unit_price = getattr(coin, "price", None)
-
-    if unit_price is None:
-        raise HTTPException(
-            status_code=500,
-            detail="Market data for this symbol has no price field",
-        )
-
-    total_value = payload.quantity * unit_price
+    unit_price = coin.priceUSD
+    total_value = to_cents(payload.quantity * unit_price)
     symbol_upper = coin.symbol.upper()
 
     if current_user.cash_usd < total_value:
@@ -76,24 +75,23 @@ def buy(
         .first()
     )
 
-    logo_value = getattr(coin, "logoUrl", None) or getattr(coin, "logo", None) or ""
+    logo_value = coin.logoUrl or ""
 
     if holding is None:
         holding = models.Holdings(
             user_id=current_user.id,
             symbol=symbol_upper,
-            name=getattr(coin, "name", symbol_upper),
+            name=coin.name,
             logo=logo_value,
             price=unit_price,
             quantity=payload.quantity,
-            change24hPct=getattr(coin, "change24hPct", 0.0),
+            change24hPct=coin.change24hPct,
         )
         db.add(holding)
     else:
         holding.quantity += payload.quantity
         holding.price = unit_price
-        if hasattr(holding, "change24hPct"):
-            holding.change24hPct = getattr(coin, "change24hPct", holding.change24hPct)
+        holding.change24hPct = coin.change24hPct
         if logo_value:
             holding.logo = logo_value
 
@@ -117,11 +115,7 @@ def sell(
     if coin is None:
         raise HTTPException(404, detail="Symbol not found in current market data")
 
-    unit_price = getattr(coin, "priceUSD", None) or getattr(coin, "price", None)
-    if unit_price is None:
-        raise HTTPException(
-            500, detail="Market data for this symbol has no price field"
-        )
+    unit_price = coin.priceUSD
     symbol_upper = payload.symbol.upper()
 
     holding = (
@@ -139,7 +133,7 @@ def sell(
     if holding.quantity < payload.quantity:
         raise HTTPException(400, detail="Insufficient quantity to sell")
 
-    total_value = payload.quantity * unit_price
+    total_value = to_cents(payload.quantity * unit_price)
 
     holding.quantity -= payload.quantity
 

@@ -1,7 +1,14 @@
 from datetime import date, datetime
-from typing import Literal
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, PlainSerializer
+
+# Amounts are exact Decimals inside the API. In JSON they are sent as plain
+# numbers, which is what the frontend expects for display.
+Amount = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
+# What a client may send as a trade quantity: positive, at most 10 decimals.
+OrderQuantity = Annotated[Decimal, Field(gt=0, max_digits=28, decimal_places=10)]
 
 
 class UserCreate(BaseModel):
@@ -13,7 +20,7 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     email: EmailStr
-    cash_usd: float
+    cash_usd: Amount
 
 
 class HoldingOut(BaseModel):
@@ -23,9 +30,9 @@ class HoldingOut(BaseModel):
     symbol: str
     name: str
     logo: str | None = None
-    price: float
-    quantity: float
-    change24hPct: float
+    price: Amount
+    quantity: Amount
+    change24hPct: Amount
     sparkline: list[float] | None = None
 
 
@@ -33,23 +40,23 @@ class HoldingCreate(BaseModel):
     symbol: str
     name: str
     logo: str | None = None
-    price: float
-    quantity: float
-    change24hPct: float
+    price: Decimal
+    quantity: Decimal
+    change24hPct: Decimal
 
 
 class MarketCoin(BaseModel):
     symbol: str
     name: str
-    priceUSD: float
-    change24hPct: float
+    priceUSD: Amount
+    change24hPct: Amount
     sparkline: list[float] | None = None
     logoUrl: str | None = None
 
 
 class TransactionCreate(BaseModel):
     symbol: str
-    quantity: float
+    quantity: OrderQuantity
 
 
 class TransactionOut(BaseModel):
@@ -57,9 +64,9 @@ class TransactionOut(BaseModel):
     id: int
     symbol: str
     side: Literal["BUY", "SELL"]
-    quantity: float
-    price_usd: float
-    total_value_usd: float
+    quantity: Amount
+    price_usd: Amount
+    total_value_usd: Amount
     created_at: datetime
 
 
@@ -73,10 +80,10 @@ class EmailChange(BaseModel):
 
 
 class NetWorthSnapshotIn(BaseModel):
-    net_worth_usd: float
+    net_worth_usd: Decimal
 
 
 class NetWorthSnapshotOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     date: date
-    net_worth_usd: float
+    net_worth_usd: Amount
