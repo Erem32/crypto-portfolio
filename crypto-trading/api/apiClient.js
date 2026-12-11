@@ -8,6 +8,9 @@ export function buildUrl(path) {
   return `${BASE_URL}${path}`;
 }
 
+// Stop waiting on a request that hangs instead of leaving the UI spinning.
+const REQUEST_TIMEOUT_MS = 30_000;
+
 export async function apiFetch(path, options = {}) {
   const url = `${BASE_URL}${path}`;
 
@@ -22,6 +25,7 @@ export async function apiFetch(path, options = {}) {
   }
 
   const finalOptions = {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     ...options,
     headers,
   };
