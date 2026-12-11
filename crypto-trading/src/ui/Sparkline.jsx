@@ -1,66 +1,42 @@
-// src/ui/Sparkline.jsx
-function Sparkline({ data }) {
-  // Fallback if we have no data
-  if (!data || data.length < 2) {
-    return (
-      <div
-        aria-label="sparkline (no data)"
-        className="h-8 w-24 rounded bg-surface-2 flex items-center justify-center text-[10px] text-fg-subtle"
-      >
-        —
-      </div>
-    );
+import { useId } from "react";
+
+/** Tiny 7-day price chart, green when the week ended higher. */
+function Sparkline({ data, width = 96, height = 32 }) {
+  const gradientId = useId();
+  if (!Array.isArray(data) || data.length < 2) {
+    return <span className="text-xs text-fg-subtle">—</span>;
   }
 
-  const w = 100;
-  const h = 32;
   const min = Math.min(...data);
   const max = Math.max(...data);
   const range = max - min || 1;
-  const last = data[data.length - 1];
-  const first = data[0];
+  const rising = data[data.length - 1] >= data[0];
+  const color = rising ? "var(--color-gain)" : "var(--color-loss)";
 
-  // Color based on trend
-  const color = last > first ? "#2ebd85" : last < first ? "#f6465d" : "#5f6d7e"
-
-  const points = data.map((value, i) => {
-    const x = (i / (data.length - 1)) * (w - 4) + 2; // small padding
-    const y = h - ((value - min) / range) * (h - 4) - 2;
-    return [x, y];
-  });
-
-  const pathD = points
-    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`)
-    .join(" ");
+  const points = data.map((value, i) => [
+    (i / (data.length - 1)) * width,
+    height - 2 - ((value - min) / range) * (height - 4),
+  ]);
+  const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  const area = `${line}L${width},${height}L0,${height}Z`;
 
   return (
-    <div className="h-8 w-24">
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        width="100%"
-        height="100%"
-        aria-hidden="true"
-      >
-        {/* faint baseline */}
-        <line
-          x1="0"
-          y1={h - 2}
-          x2={w}
-          y2={h - 2}
-          stroke="#1f2935"
-          strokeWidth="1"
-        />
-        {/* main line */}
-        <path
-          d={pathD}
-          fill="none"
-          stroke={color}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </div>
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      aria-hidden="true"
+      className="block"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.25} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${gradientId})`} />
+      <path d={line} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
   );
 }
 
