@@ -1,92 +1,93 @@
-import { useState } from "react";
-import { getRecentTransactions } from "../../../api/apiTransactions";
+import { History } from "lucide-react";
+import { formatPrice, formatQty, formatUSD } from "../../lib/format";
+import { cn } from "../../lib/cn";
+import { ButtonLink } from "../../ui/Button";
+import { Card, CardHeader } from "../../ui/Card";
+import Skeleton from "../../ui/Skeleton";
+import { Table, Td, Th, Tr } from "../../ui/Table";
 
-function AccountTransactionsPanel() {
-  const [showTx, setShowTx] = useState(false);
-  const [txLoading, setTxLoading] = useState(false);
-  const [txError, setTxError] = useState("");
-  const [transactions, setTransactions] = useState([]);
+const formatWhen = (iso) =>
+  new Date(iso).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-  async function handleToggleTransactions() {
-    if (!showTx && transactions.length === 0) {
-      setTxLoading(true);
-      setTxError("");
-      try {
-        const data = await getRecentTransactions(5);
-        setTransactions(data);
-      } catch (err) {
-        setTxError(err.message || "Failed to load transactions");
-      } finally {
-        setTxLoading(false);
-      }
-    }
-
-    setShowTx((v) => !v);
-  }
-
+function SideBadge({ side }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6 ">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-fg">
-            Recent transactions
-          </h2>
-          <p className="mt-1 text-xs text-fg-muted">
-            Shows the last few BUY / SELL operations for this account.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleToggleTransactions}
-          className="inline-flex items-center rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-accent"
-        >
-          {showTx ? "Hide" : "Show"} list
-        </button>
-      </div>
-
-      {showTx && (
-        <div className="mt-4">
-          {txLoading && (
-            <p className="text-xs text-fg-muted">Loading transactions…</p>
-          )}
-          {txError && <p className="text-xs text-loss">{txError}</p>}
-          {!txLoading && !txError && transactions.length === 0 && (
-            <p className="text-xs text-fg-muted">
-              No transactions yet. Buy or sell something in the Market tab.
-            </p>
-          )}
-
-          {!txLoading && !txError && transactions.length > 0 && (
-            <ul className="divide-y divide-line text-xs">
-              {transactions.map((tx) => (
-                <li
-                  key={tx.id}
-                  className="py-2 flex items-center justify-between"
-                >
-                  <div className="flex flex-col">
-                    <span className="font-medium text-fg">
-                      {tx.symbol} · {tx.side}
-                    </span>
-                    <span className="text-[11px] text-fg-muted">
-                      {new Date(tx.created_at).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-fg">
-                      {tx.quantity} @ ${tx.price_usd.toFixed(2)}
-                    </p>
-                    <p className="text-[11px] text-fg-muted">
-                      Total: ${tx.total_value_usd.toFixed(2)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+    <span
+      className={cn(
+        "rounded px-1.5 py-0.5 text-[11px] font-semibold",
+        side === "BUY" ? "bg-gain-soft text-gain" : "bg-loss-soft text-loss"
       )}
-    </div>
+    >
+      {side}
+    </span>
   );
 }
 
-export default AccountTransactionsPanel;
+function AccountTransactionPanel({ transactions, loading, error }) {
+  return (
+    <Card>
+      <CardHeader title="Recent transactions" description="Your latest buy and sell orders" />
+      <div className="mt-3">
+        {loading ? (
+          <div className="space-y-2 p-4">
+            {Array.from({ length: 3 }, (_, i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
+          </div>
+        ) : error ? (
+          <p className="p-5 text-sm text-loss">{error}</p>
+        ) : transactions.length === 0 ? (
+          <div className="px-4 py-12 text-center">
+            <History aria-hidden="true" className="mx-auto size-8 text-fg-subtle" />
+            <p className="mt-3 text-sm text-fg">No trades yet</p>
+            <ButtonLink to="/market" size="sm" className="mt-4">
+              Go to market
+            </ButtonLink>
+          </div>
+        ) : (
+          <Table>
+            <thead>
+              <tr>
+                <Th>Order</Th>
+                <Th align="right" className="hidden sm:table-cell">Quantity</Th>
+                <Th align="right" className="hidden sm:table-cell">Price</Th>
+                <Th align="right">Total</Th>
+                <Th align="right" className="hidden md:table-cell">Date</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((tx) => (
+                <Tr key={tx.id}>
+                  <Td>
+                    <div className="flex items-center gap-2">
+                      <SideBadge side={tx.side} />
+                      <span className="font-medium text-fg">{tx.symbol}</span>
+                    </div>
+                  </Td>
+                  <Td align="right" className="num hidden text-fg-muted sm:table-cell">
+                    {formatQty(tx.quantity)}
+                  </Td>
+                  <Td align="right" className="num hidden text-fg-muted sm:table-cell">
+                    {formatPrice(tx.price_usd)}
+                  </Td>
+                  <Td align="right" className="num text-fg">
+                    {formatUSD(tx.total_value_usd)}
+                  </Td>
+                  <Td align="right" className="num hidden text-xs text-fg-subtle md:table-cell">
+                    {formatWhen(tx.created_at)}
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export default AccountTransactionPanel;
