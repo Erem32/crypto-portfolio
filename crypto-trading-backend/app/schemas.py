@@ -21,6 +21,13 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
     cash_usd: Amount
+    is_demo: bool = False
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
 
 
 class HoldingOut(BaseModel):
