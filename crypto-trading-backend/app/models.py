@@ -19,7 +19,6 @@ USD = Numeric(18, 2)
 # Coin quantities and unit prices: fractions of a coin and sub-cent prices.
 QUANTITY = Numeric(28, 10)
 PRICE = Numeric(28, 10)
-PERCENT = Numeric(10, 4)
 
 
 class Users(Base):
@@ -45,9 +44,9 @@ class Holdings(Base):
     symbol: Mapped[str] = mapped_column(String(50))
     name: Mapped[str] = mapped_column(String(255))
     logo: Mapped[str | None] = mapped_column(String(255))
-    price: Mapped[Decimal] = mapped_column(PRICE)
     quantity: Mapped[Decimal] = mapped_column(QUANTITY)
-    change24hPct: Mapped[Decimal] = mapped_column(PERCENT)
+    # Average price paid per coin. Live prices come from market data.
+    avg_cost_usd: Mapped[Decimal] = mapped_column(PRICE)
 
 
 class Transaction(Base):

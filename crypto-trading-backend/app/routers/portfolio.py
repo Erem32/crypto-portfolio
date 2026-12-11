@@ -14,19 +14,30 @@ router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 logger = logging.getLogger(__name__)
 
 
+def _market_or_503() -> list[schemas.MarketCoin]:
+    try:
+        return get_market_data()
+    except HTTPException as exc:
+        raise HTTPException(503, detail="Market data is unavailable") from exc
+
+
 @router.get("/", response_model=list[schemas.HoldingOut])
 def get_portfolio(
     current_user: models.Users = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Holdings valued at live prices, with cost basis and unrealised P&L."""
+    return portfolio_service.value_holdings(db, current_user, _market_or_503())
 
-    holdings = (
-        db.query(models.Holdings)
-        .filter(models.Holdings.user_id == current_user.id)
-        .all()
-    )
 
-    return holdings
+@router.get("/summary", response_model=schemas.PortfolioSummary)
+def get_summary(
+    current_user: models.Users = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Cash, holdings value, net worth, P&L and 24h change for the dashboard."""
+    holdings = portfolio_service.value_holdings(db, current_user, _market_or_503())
+    return portfolio_service.summarize(current_user, holdings)
 
 
 @router.get("/performance", response_model=list[schemas.NetWorthSnapshotOut])

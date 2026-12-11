@@ -24,16 +24,32 @@ class UserOut(BaseModel):
 
 
 class HoldingOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    """A holding valued at the live market price."""
 
     id: int
     symbol: str
     name: str
     logo: str | None = None
-    price: Amount
     quantity: Amount
+    avg_cost_usd: Amount
+    price: Amount
     change24hPct: Amount
     sparkline: list[float] | None = None
+    market_value_usd: Amount
+    cost_basis_usd: Amount
+    unrealized_pnl_usd: Amount
+    unrealized_pnl_pct: Amount | None
+
+
+class PortfolioSummary(BaseModel):
+    cash_usd: Amount
+    holdings_value_usd: Amount
+    net_worth_usd: Amount
+    cost_basis_usd: Amount
+    unrealized_pnl_usd: Amount
+    unrealized_pnl_pct: Amount | None
+    change_24h_usd: Amount
+    change_24h_pct: Amount | None
 
 
 class MarketCoin(BaseModel):
