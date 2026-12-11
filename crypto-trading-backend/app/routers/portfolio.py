@@ -9,15 +9,6 @@ from .auth import get_current_user
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
-MOCK_HOLDINGS = [
-    {
-        "id": "btc",
-        "symbol": "BTC",
-        "price": 67890.12,
-        "sparkline": [1, 2, 3],
-    }
-]
-
 
 @router.get("/", response_model=list[schemas.HoldingOut])
 def get_portfolio(
@@ -32,28 +23,6 @@ def get_portfolio(
     )
 
     return holdings
-
-
-@router.post("/", response_model=schemas.HoldingOut, status_code=201)
-def create_holding(
-    payload: schemas.HoldingCreate,
-    db: Session = Depends(get_db),
-    current_user: models.Users = Depends(get_current_user),
-):
-    holding = models.Holdings(
-        user_id=current_user.id,
-        symbol=payload.symbol,
-        name=payload.name,
-        logo=payload.logo,
-        price=payload.price,
-        quantity=payload.quantity,
-        change24hPct=payload.change24hPct,
-    )
-    db.add(holding)
-    db.commit()
-    db.refresh(holding)
-
-    return holding
 
 
 @router.post("/performance/snapshot", status_code=204)
