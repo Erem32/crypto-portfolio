@@ -100,3 +100,18 @@ def test_history_lists_trades_newest_first(
     rows = client.get("/orders/history", headers=auth_headers).json()
 
     assert [row["side"] for row in rows] == ["SELL", "BUY"]
+
+
+def test_symbols_are_matched_the_same_way_for_buy_and_sell(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    buy = client.post(
+        "/orders/buy", json={"symbol": " eth ", "quantity": "1"}, headers=auth_headers
+    )
+    sell = client.post(
+        "/orders/sell", json={"symbol": "Eth", "quantity": "1"}, headers=auth_headers
+    )
+
+    assert buy.status_code == 200
+    assert sell.status_code == 200
+    assert buy.json()["symbol"] == sell.json()["symbol"] == "ETH"
