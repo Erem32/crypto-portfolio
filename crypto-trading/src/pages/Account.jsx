@@ -8,7 +8,7 @@ import AccountSecurityForm from "../features/account/AccountSecurityForm";
 import AccountTransactionPanel from "../features/account/AccountTransactionPanel";
 import { formatUSD } from "../lib/format";
 import { initialsOf } from "../lib/initials";
-import { Button } from "../ui/Button";
+import { Button, ButtonLink } from "../ui/Button";
 import { Card, CardHeader } from "../ui/Card";
 
 function Account() {
@@ -60,7 +60,25 @@ function Account() {
         </Card>
 
         <div className="lg:col-span-3">
-          <AccountSecurityForm user={user} refreshUser={refreshUser} />
+          {user.is_demo ? (
+            <Card className="h-full">
+              <CardHeader
+                title="Demo account"
+                description="This account was created for you and is removed after 24 hours."
+              />
+              <div className="space-y-4 p-4 text-sm text-fg-muted sm:p-5">
+                <p>
+                  Trade freely: prices are live, but the money isn’t real. To
+                  keep a portfolio, create your own account.
+                </p>
+                <ButtonLink to="/register" variant="secondary" size="sm">
+                  Create an account
+                </ButtonLink>
+              </div>
+            </Card>
+          ) : (
+            <AccountSecurityForm user={user} refreshUser={refreshUser} />
+          )}
         </div>
       </div>
 
