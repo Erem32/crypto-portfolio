@@ -1,8 +1,9 @@
 # app/main.py
 from fastapi import FastAPI
-from .db import Base, engine
-from .routers import auth, portfolio, market, orders
 from fastapi.middleware.cors import CORSMiddleware
+
+from .db import Base, engine
+from .routers import auth, market, orders, portfolio
 
 app = FastAPI(title="Crypto Portfolio Simulator API")
 

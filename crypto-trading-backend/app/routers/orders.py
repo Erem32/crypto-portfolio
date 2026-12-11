@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from .. import schemas, models
+
+from .. import models, schemas
+from ..db import get_db
 from .auth import get_current_user
 from .market import get_market_data
-from ..db import get_db
-from fastapi import Query
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -119,7 +119,6 @@ def sell(
 
     unit_price = getattr(coin, "priceUSD", None) or getattr(coin, "price", None)
     if unit_price is None:
-
         raise HTTPException(
             500, detail="Market data for this symbol has no price field"
         )
