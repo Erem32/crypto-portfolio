@@ -67,6 +67,9 @@ class Transaction(Base):
 
 class NetWorthSnapshot(Base):
     __tablename__ = "net_worth_snapshots"
+    __table_args__ = (
+        UniqueConstraint("user_id", "date", name="uq_net_worth_snapshots_user_date"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
