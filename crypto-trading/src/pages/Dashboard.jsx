@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { usePortfolioWithPrices } from "../../api/usePortfolioWithPrices";
 import { useAuth } from "../../context/AuthContext";
-import DasboardHeader from "../features/dashboard/DasboardHeader";
+import DashboardHeader from "../features/dashboard/DashboardHeader";
 import PerformanceAndAllocation from "../features/dashboard/PerformanceAndAllocation";
 import { postNetWorthSnapshot } from "../../api/apiPerformance";
 
@@ -36,7 +36,7 @@ function Dashboard() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-4">
-      <DasboardHeader
+      <DashboardHeader
         totalValue={totalCashAndHoldingsValue}
         change24hPct={change24hPct}
         cash={cash}
