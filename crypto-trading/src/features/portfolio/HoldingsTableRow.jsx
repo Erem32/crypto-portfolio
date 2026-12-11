@@ -4,13 +4,13 @@ function HoldingsTableRow({ holding, onSell }) {
   const pct = holding.change24hPct;
 
   const pctClass =
-    pct > 0 ? "text-emerald-600" : pct < 0 ? "text-rose-600" : "text-zinc-600";
+    pct > 0 ? "text-gain" : pct < 0 ? "text-loss" : "text-fg-muted";
 
   const { roundedChange } = formatChange24h(holding.change24hPct);
   const hasLogo = Boolean(holding.logo);
 
   return (
-    <tr className="hover:bg-zinc-50 transition-colors">
+    <tr className="hover:bg-surface-2 transition-colors">
       {/* Asset */}
       <td className="px-4 py-2">
         <div className="flex items-center gap-3">
@@ -18,36 +18,36 @@ function HoldingsTableRow({ holding, onSell }) {
             <img
               src={holding.logo}
               alt={holding.symbol}
-              className="size-8 rounded-full object-cover bg-zinc-100"
+              className="size-8 rounded-full object-cover bg-surface-2"
             />
           ) : (
             <div
-              className="size-8 rounded-full bg-zinc-200"
+              className="size-8 rounded-full bg-surface-3"
               aria-hidden="true"
             />
           )}
           <div className="flex flex-col">
             <span className="font-medium">{holding.symbol}</span>
-            <span className="text-xs text-zinc-500">{holding.name}</span>
+            <span className="text-xs text-fg-muted">{holding.name}</span>
           </div>
         </div>
       </td>
 
       {/* Quantity */}
-      <td className="text-center px-4 py-2 tabular-nums">{holding.quantity}</td>
+      <td className="text-center px-4 py-2 num">{holding.quantity}</td>
 
       {/* Average Price */}
-      <td className="text-center px-4 py-2 tabular-nums">
+      <td className="text-center px-4 py-2 num">
         {formatUSD(holding.price)}
       </td>
 
       {/* Value */}
-      <td className="text-center px-4 py-2 tabular-nums">
+      <td className="text-center px-4 py-2 num">
         {formatUSD(holding.price * holding.quantity)}
       </td>
 
       {/* 24h change */}
-      <td className={`text-center px-4 py-2 tabular-nums ${pctClass}`}>
+      <td className={`text-center px-4 py-2 num ${pctClass}`}>
         {pct > 0 ? "+" : ""} {roundedChange} %
       </td>
 
@@ -58,7 +58,7 @@ function HoldingsTableRow({ holding, onSell }) {
 
       <td className="text-center px-4 py-2">
         <button
-          className="h-8 rounded-md bg-indigo-600 px-3 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="h-8 rounded-md bg-accent px-3 text-white hover:bg-accent-strong focus:outline-none focus:ring-2 focus:ring-accent"
           onClick={() => onSell(holding)}
         >
           sell

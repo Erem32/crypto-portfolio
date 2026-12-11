@@ -7,12 +7,12 @@ function AllocationPanel({ className = "", holdings = [], cashUSD = 0 }) {
   if (!hasData && cashUSD <= 0) {
     return (
       <section
-        className={`rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm ${className}`}
+        className={`rounded-2xl border border-line bg-surface p-4  ${className}`}
       >
-        <header className="mb-3 text-sm font-medium text-zinc-800">
+        <header className="mb-3 text-sm font-medium text-fg">
           Allocation
         </header>
-        <div className="h-56 w-full flex items-center justify-center rounded-xl bg-zinc-50 text-sm text-zinc-500">
+        <div className="h-56 w-full flex items-center justify-center rounded-xl bg-surface-2 text-sm text-fg-muted">
           No holdings yet
         </div>
       </section>
@@ -23,9 +23,9 @@ function AllocationPanel({ className = "", holdings = [], cashUSD = 0 }) {
 
   return (
     <section
-      className={`rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm ${className} h-full`}
+      className={`rounded-2xl border border-line bg-surface p-4  ${className} h-full`}
     >
-      <header className="mb-3 text-sm font-medium text-zinc-800">
+      <header className="mb-3 text-sm font-medium text-fg">
         Allocation
       </header>
 

@@ -22,7 +22,7 @@ function PerformanceChart({ points = [], heightClass = "h-56" }) {
 
   if (data.length === 0) {
     return (
-      <div className="h-40 w-full flex items-center justify-center rounded-xl bg-zinc-50 text-sm text-zinc-500">
+      <div className="h-40 w-full flex items-center justify-center rounded-xl bg-surface-2 text-sm text-fg-muted">
         Buy something first
       </div>
     );

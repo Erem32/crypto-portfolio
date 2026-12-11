@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { usePortfolioWithPrices } from "../../../api/usePortfolioWithPrices";
 import { getRecentTransactions } from "../../../api/apiTransactions";
-import DataCell from "../../ui/DataCell";
+import Stat from "../../ui/Stat";
 import { formatUSD } from "../../lib/format";
 function AccountPerformanceStats({ user }) {
   const { totalValue: portfolioValue = 0 } = usePortfolioWithPrices();
@@ -42,34 +42,34 @@ function AccountPerformanceStats({ user }) {
 
   return (
     <section>
-      <h2 className="text-sm font-semibold text-zinc-900 mb-2">
+      <h2 className="text-sm font-semibold text-fg mb-2">
         Account performance
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <DataCell
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <Stat
           label="Starting capital"
           value={`${formatUSD(STARTING_CAPITAL)}`}
         />
 
-        <DataCell label="Current net worth" value={`${formatUSD(netWorth)}`} />
+        <Stat label="Current net worth" value={`${formatUSD(netWorth)}`} />
 
-        <DataCell
+        <Stat
           label="Total profit"
           tone={profitTone}
           value={`${profit >= 0 ? "+" : "-"}${formatUSD(Math.abs(profit))}`}
         />
 
-        <DataCell
+        <Stat
           label="Total trade volume"
           value={`${formatUSD(tradeStats.totalVolume)}`}
         />
 
-        <DataCell
+        <Stat
           label="Total trades"
           value={tradeStats.tradeCount.toString()}
         />
-      </div>
+      </dl>
     </section>
   );
 }
