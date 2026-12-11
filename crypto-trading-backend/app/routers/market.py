@@ -1,9 +1,11 @@
+import time
+
+import requests
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from ..db import get_db
+
 from .. import schemas
-import requests
-import time
+from ..db import get_db
 
 router = APIRouter(prefix="/market", tags=["market"])
 
@@ -51,7 +53,6 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
         )
         resp.raise_for_status()
     except requests.RequestException as exc:
-
         raise HTTPException(
             status_code=502, detail="Failed to fetch market data"
         ) from exc
@@ -62,7 +63,6 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
     for item in raw:
         coin_id = item.get("id")
         if coin_id not in meta_by_id:
-
             continue
 
         meta = meta_by_id[coin_id]
@@ -72,7 +72,6 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
 
         price = item.get("current_price")
         if price is None:
-
             price = 0.0
 
         change_24h = item.get("price_change_percentage_24h")
@@ -123,7 +122,6 @@ def get_market_data() -> list[schemas.MarketCoin]:
     try:
         data = fetch_from_coingecko()
     except HTTPException:
-
         if _cached_data is not None:
             return _cached_data
 
