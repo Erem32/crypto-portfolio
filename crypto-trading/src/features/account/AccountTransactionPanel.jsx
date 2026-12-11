@@ -25,20 +25,20 @@ function AccountTransactionsPanel() {
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-line bg-surface p-6 ">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-900">
+          <h2 className="text-sm font-semibold text-fg">
             Recent transactions
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-fg-muted">
             Shows the last few BUY / SELL operations for this account.
           </p>
         </div>
         <button
           type="button"
           onClick={handleToggleTransactions}
-          className="inline-flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="inline-flex items-center rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-accent"
         >
           {showTx ? "Hide" : "Show"} list
         </button>
@@ -47,35 +47,35 @@ function AccountTransactionsPanel() {
       {showTx && (
         <div className="mt-4">
           {txLoading && (
-            <p className="text-xs text-zinc-500">Loading transactions…</p>
+            <p className="text-xs text-fg-muted">Loading transactions…</p>
           )}
-          {txError && <p className="text-xs text-rose-600">{txError}</p>}
+          {txError && <p className="text-xs text-loss">{txError}</p>}
           {!txLoading && !txError && transactions.length === 0 && (
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-fg-muted">
               No transactions yet. Buy or sell something in the Market tab.
             </p>
           )}
 
           {!txLoading && !txError && transactions.length > 0 && (
-            <ul className="divide-y divide-zinc-200 text-xs">
+            <ul className="divide-y divide-line text-xs">
               {transactions.map((tx) => (
                 <li
                   key={tx.id}
                   className="py-2 flex items-center justify-between"
                 >
                   <div className="flex flex-col">
-                    <span className="font-medium text-zinc-900">
+                    <span className="font-medium text-fg">
                       {tx.symbol} · {tx.side}
                     </span>
-                    <span className="text-[11px] text-zinc-500">
+                    <span className="text-[11px] text-fg-muted">
                       {new Date(tx.created_at).toLocaleString()}
                     </span>
                   </div>
                   <div className="text-right">
-                    <p className="text-zinc-900">
+                    <p className="text-fg">
                       {tx.quantity} @ ${tx.price_usd.toFixed(2)}
                     </p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-fg-muted">
                       Total: ${tx.total_value_usd.toFixed(2)}
                     </p>
                   </div>

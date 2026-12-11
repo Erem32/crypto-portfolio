@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { waitForServer } from "../../api/waitForServer";
+import Backdrop from "./Backdrop";
+import { Button } from "./Button";
+import Logo from "./Logo";
 
 // Only show the wake-up screen if the server is slow, so a warm server
 // doesn't cause a flash.
@@ -38,47 +41,45 @@ function ServerGate({ children }) {
   const progress = Math.min(95, (elapsed / EXPECTED_WAKE_SECONDS) * 100);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-zinc-100 p-6">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center gap-8 p-6">
+      <Backdrop />
+      <Logo />
       <div
         role="status"
         aria-live="polite"
-        className="w-full max-w-md rounded-xl bg-white p-8 text-center shadow-sm"
+        className="w-full max-w-md animate-pop-in rounded-2xl border border-line bg-surface/80 p-8 text-center backdrop-blur"
       >
         {status === "checking" ? (
           <>
-            <h1 className="text-lg font-semibold text-zinc-900">
+            <h1 className="text-lg font-semibold text-fg">
               Waking up the server…
             </h1>
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-fg-muted">
               The demo runs on free hosting that sleeps when nobody is using it.
               Starting it again takes up to a minute.
             </p>
             <div
-              className="mt-6 h-2 overflow-hidden rounded-full bg-zinc-200"
+              className="mt-6 h-1.5 overflow-hidden rounded-full bg-surface-3"
               aria-hidden="true"
             >
               <div
-                className="h-full rounded-full bg-indigo-600 transition-[width] duration-1000 ease-linear"
+                className="h-full rounded-full bg-gradient-to-r from-accent to-[#9b5cff] transition-[width] duration-1000 ease-linear"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-zinc-500">{elapsed}s</p>
+            <p className="num mt-2 text-xs text-fg-subtle">{elapsed}s</p>
           </>
         ) : (
           <>
-            <h1 className="text-lg font-semibold text-zinc-900">
+            <h1 className="text-lg font-semibold text-fg">
               The server isn't responding
             </h1>
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-fg-muted">
               It may still be starting up or temporarily unavailable.
             </p>
-            <button
-              type="button"
-              onClick={check}
-              className="mt-6 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
-            >
+            <Button onClick={check} className="mt-6">
               Try again
-            </button>
+            </Button>
           </>
         )}
       </div>

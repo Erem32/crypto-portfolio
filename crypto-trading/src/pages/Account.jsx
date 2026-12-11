@@ -12,12 +12,12 @@ function Account() {
   if (loading) {
     return (
       <section className="mx-auto max-w-3xl space-y-4">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <div className="h-5 w-32 rounded-full bg-zinc-200 animate-pulse mb-4" />
+        <div className="rounded-2xl border border-line bg-surface p-6 ">
+          <div className="h-5 w-32 rounded-full bg-surface-3 animate-pulse mb-4" />
           <div className="space-y-2">
-            <div className="h-4 w-48 rounded-full bg-zinc-200 animate-pulse" />
-            <div className="h-4 w-40 rounded-full bg-zinc-200 animate-pulse" />
-            <div className="h-4 w-36 rounded-full bg-zinc-200 animate-pulse" />
+            <div className="h-4 w-48 rounded-full bg-surface-3 animate-pulse" />
+            <div className="h-4 w-40 rounded-full bg-surface-3 animate-pulse" />
+            <div className="h-4 w-36 rounded-full bg-surface-3 animate-pulse" />
           </div>
         </div>
       </section>
@@ -27,11 +27,11 @@ function Account() {
   if (!user) {
     return (
       <section className="mx-auto max-w-3xl space-y-4">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-zinc-700">
+        <div className="rounded-2xl border border-line bg-surface p-6 ">
+          <p className="text-sm text-fg-muted">
             You are not logged in.{" "}
             <button
-              className="text-indigo-600 hover:underline"
+              className="text-accent-strong hover:underline"
               onClick={() => navigate("/login")}
             >
               Go to login
@@ -54,7 +54,7 @@ function Account() {
         <button
           type="button"
           onClick={() => navigate("/dashboard")}
-          className="inline-flex items-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="inline-flex items-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-fg hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-accent"
         >
           Back to dashboard
         </button>
@@ -65,7 +65,7 @@ function Account() {
             logout();
             navigate("/login");
           }}
-          className="inline-flex items-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="inline-flex items-center rounded-lg bg-loss px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-loss"
         >
           Log out
         </button>

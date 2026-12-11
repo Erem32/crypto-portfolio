@@ -1,15 +1,20 @@
+import Backdrop from "../ui/Backdrop";
+import { ButtonLink } from "../ui/Button";
+
 export default function PageNotFound() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center space-y-4">
-      <h1 className="text-5xl font-bold text-zinc-800">404</h1>
-      <p className="text-zinc-500 text-lg">Page not found</p>
-
-      <a
-        href="/"
-        className="mt-4 rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-      >
-        Go Home
-      </a>
+    <div className="relative grid min-h-dvh place-items-center px-4 text-center">
+      <Backdrop />
+      <div className="animate-pop-in">
+        <p className="num text-7xl font-semibold text-fg-subtle">404</p>
+        <h1 className="mt-4 text-xl font-semibold text-fg">Page not found</h1>
+        <p className="mt-2 text-sm text-fg-muted">
+          The page you’re looking for doesn’t exist or has moved.
+        </p>
+        <ButtonLink to="/" className="mt-8">
+          Go home
+        </ButtonLink>
+      </div>
     </div>
   );
 }

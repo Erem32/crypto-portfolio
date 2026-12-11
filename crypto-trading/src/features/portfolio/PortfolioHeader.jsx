@@ -1,10 +1,7 @@
-import { useState } from "react";
-import SearchCryptocurrencyInput from "../../ui/SearchCryptocurrencyInput";
-import DataCell from "../../ui/DataCell";
+import Stat from "../../ui/Stat";
 import { formatUSD } from "../../lib/format";
 
 function PortfolioHeader({ totalValue, change24hPct, cash }) {
-  const [search, setSearch] = useState("");
   const totalValueHoldingsUSD = formatUSD(totalValue);
 
   const totalValueCashAndHoldings = cash + totalValue;
@@ -19,24 +16,20 @@ function PortfolioHeader({ totalValue, change24hPct, cash }) {
 
   const changeTone = change24hPct >= 0 ? "positive" : "negative";
   return (
-    <header className="flex justify-between mb-8">
-      <ul className="flex sm:gap-16 text-sm lg:text-2xl">
-        <DataCell
+    <header className="mb-6">
+      <dl className="grid flex-1 grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat
           label="Total value"
           value={formatUSD(totalValueCashAndHoldings)}
         />
-        <DataCell
+        <Stat
           label="Total holdings value"
           value={`${totalValueHoldingsUSD}`}
         />
-        <DataCell label="24h change" value={changeWithSign} tone={changeTone} />
+        <Stat label="24h change" value={changeWithSign} tone={changeTone} />
 
-        <DataCell label="Cash balance" value={formattedCash} />
-      </ul>
-      <form role="search" className="flex gap-4 items-center">
-        <label htmlFor="search">Search for a cryptocurrency</label>
-        <SearchCryptocurrencyInput value={search} onChangeValue={setSearch} />
-      </form>
+        <Stat label="Cash balance" value={formattedCash} />
+      </dl>
     </header>
   );
 }
