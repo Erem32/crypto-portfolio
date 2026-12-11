@@ -19,7 +19,8 @@ Simulated crypto trading app. FastAPI + PostgreSQL backend in
 
 Postgres runs in Docker on host port 5433 (5432 is reserved for a local
 install). Backend tests use a separate `crypto_test` database on that server,
-created automatically by `tests/conftest.py`.
+created automatically by `tests/conftest.py`, which rebuilds the schema from
+the migrations on every run.
 
 ```sh
 # Start Postgres and the API (from crypto-trading-backend/)
@@ -28,6 +29,10 @@ docker compose up -d --build --wait
 # Backend setup (from crypto-trading-backend/)
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements-dev.txt   # bin/python on macOS/Linux
+
+# Migrations (from crypto-trading-backend/, with the venv active)
+alembic upgrade head                              # apply
+alembic revision --autogenerate -m "describe it"  # after changing app/models.py
 
 # Frontend setup (from crypto-trading/)
 npm install

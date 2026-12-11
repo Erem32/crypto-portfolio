@@ -30,7 +30,7 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
    docker compose up -d --build --wait
    ```
 
-   Postgres is published on port 5433 so it doesn't clash with a local install. The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
+   Postgres is published on port 5433 so it doesn't clash with a local install. The API container applies database migrations on start. The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
 
    To run the API outside Docker instead, copy `.env.example` to `.env`, then:
 
@@ -38,8 +38,11 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
    python -m venv .venv
    # Activate .venv: .venv\Scripts\activate on Windows, or source .venv/bin/activate on macOS/Linux
    pip install -r requirements-dev.txt
+   alembic upgrade head
    uvicorn app.main:app --reload
    ```
+
+   The schema is managed with [Alembic](https://alembic.sqlalchemy.org/) migrations in `crypto-trading-backend/migrations/`. A database created before migrations were added already has the tables, so mark it as up to date once with `alembic stamp head`.
 
 2. In a separate terminal, copy `crypto-trading/.env.example` to `crypto-trading/.env.local` and start the frontend:
 
