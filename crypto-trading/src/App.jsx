@@ -1,5 +1,4 @@
-// src/app/App.jsx
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 import { SettingsProvider } from "../context/SettingsContext";
 import ProtectedRoute from "./ui/ProtectedRoute";
@@ -12,6 +11,7 @@ import PageNotFound from "./pages/PageNotFound";
 import AppLayout from "./ui/AppLayout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Landing from "./pages/Landing";
 import ServerGate from "./ui/ServerGate";
 
 function App() {
@@ -21,8 +21,8 @@ function App() {
         <SettingsProvider>
           <BrowserRouter>
             <Routes>
+              <Route index element={<Landing />} />
               <Route element={<AppLayout />}>
-                <Route index element={<Navigate replace to="dashboard" />} />
 
                 <Route
                   path="dashboard"
