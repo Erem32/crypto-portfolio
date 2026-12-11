@@ -1,15 +1,6 @@
 import { apiFetch } from "./apiClient";
-export async function postNetWorthSnapshot(netWorthUsd) {
-  const res = await apiFetch("/portfolio/performance/snapshot", {
-    method: "POST",
-    body: JSON.stringify({ net_worth_usd: netWorthUsd }),
-  });
 
-  if (!res.ok) {
-    console.error("Failed to store net worth snapshot");
-  }
-}
-
+// Loading the series also makes the server record today's net worth.
 export async function getNetWorthSeries(days = 90) {
   const res = await apiFetch(`/portfolio/performance?days=${days}`);
 
