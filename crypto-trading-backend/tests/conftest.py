@@ -1,5 +1,6 @@
 import os
 from collections.abc import Iterator
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -54,8 +55,40 @@ _migrate_from_scratch()
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import schemas  # noqa: E402
 from app.db import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.routers import market  # noqa: E402
+
+FAKE_COINS = [
+    schemas.MarketCoin(
+        symbol="BTC",
+        name="Bitcoin",
+        priceUSD=Decimal("50000"),
+        change24hPct=Decimal("1.5"),
+    ),
+    schemas.MarketCoin(
+        symbol="ETH",
+        name="Ethereum",
+        priceUSD=Decimal("3000"),
+        change24hPct=Decimal("-2"),
+    ),
+    schemas.MarketCoin(
+        symbol="DOGE",
+        name="Dogecoin",
+        priceUSD=Decimal("0.1"),
+        change24hPct=Decimal("0"),
+    ),
+]
+
+
+@pytest.fixture(autouse=True)
+def fake_market(monkeypatch: pytest.MonkeyPatch) -> list[schemas.MarketCoin]:
+    """Tests never call the real CoinGecko API, and the cache starts empty."""
+    monkeypatch.setattr(market, "fetch_from_coingecko", lambda: FAKE_COINS)
+    monkeypatch.setattr(market, "_cached_data", None)
+    monkeypatch.setattr(market, "_cached_at", None)
+    return FAKE_COINS
 
 
 @pytest.fixture(autouse=True)
@@ -70,3 +103,11 @@ def clean_tables() -> Iterator[None]:
 def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def auth_headers(client: TestClient) -> dict[str, str]:
+    credentials = {"email": "trader@example.com", "password": "password123"}
+    client.post("/auth/register", json=credentials)
+    token = client.post("/auth/login", json=credentials).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

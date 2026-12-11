@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
@@ -13,6 +15,8 @@ from ..security import (
     verify_password,
 )
 
+STARTING_CASH_USD = Decimal("10000.00")
+
 security = HTTPBearer()
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -22,7 +26,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 )
 def register_user(payload: schemas.UserCreate, db: Session = Depends(get_db)):
     hashed_pw = hash_password(payload.password)
-    user = models.Users(email=payload.email, password_hash=hashed_pw, cash_usd=10_000.0)
+    user = models.Users(
+        email=payload.email, password_hash=hashed_pw, cash_usd=STARTING_CASH_USD
+    )
 
     try:
         db.add(user)

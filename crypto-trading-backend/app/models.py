@@ -1,56 +1,66 @@
-from sqlalchemy import (
-    Column,
-    Date,
-    DateTime,
-    Float,
-    ForeignKey,
-    Integer,
-    String,
-    func,
-)
+import datetime as dt
+from decimal import Decimal
+
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
+
+# US dollar amounts to the cent.
+USD = Numeric(18, 2)
+# Coin quantities and unit prices: fractions of a coin and sub-cent prices.
+QUANTITY = Numeric(28, 10)
+PRICE = Numeric(28, 10)
+PERCENT = Numeric(10, 4)
 
 
 class Users(Base):
     __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
-    email = Column(String(255), unique=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    password_hash = Column(String(255), nullable=False)
-    cash_usd = Column(Float, nullable=False, default=10_000.0)
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    created_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    password_hash: Mapped[str] = mapped_column(String(255))
+    cash_usd: Mapped[Decimal] = mapped_column(USD, default=Decimal("10000.00"))
 
 
 class Holdings(Base):
     __tablename__ = "holdings"
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
-    symbol = Column(String(50), nullable=False)
-    name = Column(String(255), nullable=False)
-    logo = Column(String(255))
-    price = Column(Float, nullable=False)
-    quantity = Column(Float, nullable=False)
-    change24hPct = Column(Float, nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    symbol: Mapped[str] = mapped_column(String(50))
+    name: Mapped[str] = mapped_column(String(255))
+    logo: Mapped[str | None] = mapped_column(String(255))
+    price: Mapped[Decimal] = mapped_column(PRICE)
+    quantity: Mapped[Decimal] = mapped_column(QUANTITY)
+    change24hPct: Mapped[Decimal] = mapped_column(PERCENT)
 
 
 class Transaction(Base):
     __tablename__ = "transactions"
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    symbol = Column(String(50), nullable=False)
-    side = Column(String(50), nullable=False)
-    quantity = Column(Float, nullable=False)
-    price_usd = Column(Float, nullable=False)
-    total_value_usd = Column(Float, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    symbol: Mapped[str] = mapped_column(String(50))
+    side: Mapped[str] = mapped_column(String(50))
+    quantity: Mapped[Decimal] = mapped_column(QUANTITY)
+    price_usd: Mapped[Decimal] = mapped_column(PRICE)
+    total_value_usd: Mapped[Decimal] = mapped_column(USD)
+    created_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class NetWorthSnapshot(Base):
     __tablename__ = "net_worth_snapshots"
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    date = Column(Date, nullable=False)
-    net_worth_usd = Column(Float, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    date: Mapped[dt.date] = mapped_column(Date)
+    net_worth_usd: Mapped[Decimal] = mapped_column(USD)
+    created_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
