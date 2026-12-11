@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginUser } from "../../api/auth";
 import { useAuth } from "../../context/AuthContext";
+import DemoButton from "../features/auth/DemoButton";
 import AuthLayout from "../ui/AuthLayout";
 import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
@@ -58,6 +59,17 @@ function Login() {
         </>
       }
     >
+      <DemoButton />
+      <p className="mt-2 text-center text-xs text-fg-subtle">
+        A fresh account with a starter portfolio. No sign-up needed.
+      </p>
+
+      <div className="my-6 flex items-center gap-3 text-xs text-fg-subtle">
+        <span className="h-px flex-1 bg-line" />
+        or sign in with email
+        <span className="h-px flex-1 bg-line" />
+      </div>
+
       <form className="space-y-4" onSubmit={handleSubmit}>
         <Field
           id="email"
@@ -84,7 +96,12 @@ function Login() {
           </p>
         )}
 
-        <Button type="submit" className="w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          variant="secondary"
+          className="w-full"
+          disabled={submitting}
+        >
           {submitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
