@@ -22,33 +22,26 @@ New accounts start with $10,000 in virtual funds.
 
 ## Run locally
 
-You need Python, Node.js, npm, and a running PostgreSQL database.
+You need Docker, Python 3.12+, Node.js 22 and npm.
 
-1. Create `crypto-trading-backend/.env` with your local database connection and a generated secret:
+1. Start PostgreSQL and the API with Docker Compose from `crypto-trading-backend/`:
 
-   ```dotenv
-   DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/dbname
-   JWT_SECRET=replace-with-a-random-secret
+   ```bash
+   docker compose up -d --build --wait
    ```
 
-2. Install and start the backend from `crypto-trading-backend/`:
+   Postgres is published on port 5433 so it doesn't clash with a local install. The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
+
+   To run the API outside Docker instead, copy `.env.example` to `.env`, then:
 
    ```bash
    python -m venv .venv
    # Activate .venv: .venv\Scripts\activate on Windows, or source .venv/bin/activate on macOS/Linux
-   pip install -r requirements.txt
+   pip install -r requirements-dev.txt
    uvicorn app.main:app --reload
    ```
 
-   The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
-
-3. In a separate terminal, create `crypto-trading/.env`:
-
-   ```dotenv
-   VITE_API_URL=http://localhost:8000
-   ```
-
-   Then start the frontend:
+2. In a separate terminal, copy `crypto-trading/.env.example` to `crypto-trading/.env.local` and start the frontend:
 
    ```bash
    cd crypto-trading
@@ -57,6 +50,17 @@ You need Python, Node.js, npm, and a running PostgreSQL database.
    ```
 
    Vite normally serves the app at [localhost:5173](http://localhost:5173), an origin allowed by the backend.
+
+## Checks
+
+One command runs every check: Ruff (lint and format), mypy, pytest, ESLint, Vitest and the production build.
+
+```bash
+python scripts/check.py              # everything
+python scripts/check.py --backend    # or --frontend
+```
+
+Backend tests need the Postgres container from step 1 and use their own `crypto_test` database. GitHub Actions runs the same script on every push to `main` and on pull requests.
 
 ## API and project structure
 
@@ -67,4 +71,4 @@ The API exposes routes for authentication (`/auth`), market data (`/market`), si
 
 ## Future work
 
-Docker Compose support, automated tests and CI, improved pagination and filtering, and additional form validation remain future work.
+Improved pagination and filtering, and additional form validation remain future work.
