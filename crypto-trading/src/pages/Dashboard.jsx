@@ -1,25 +1,30 @@
-// Dashboard.jsx
-import { usePortfolioWithPrices } from "../../api/usePortfolioWithPrices";
-import { useAuth } from "../../context/AuthContext";
-import DashboardHeader from "../features/dashboard/DashboardHeader";
-import PerformanceAndAllocation from "../features/dashboard/PerformanceAndAllocation";
+import { usePortfolio } from "../../api/apiPortfolio";
+import AllocationPanel from "../features/dashboard/AllocationPanel";
+import MarketMovers from "../features/dashboard/MarketMovers";
+import PerformancePanel from "../features/dashboard/PerformancePanel";
+import PositionsPanel from "../features/dashboard/PositionsPanel";
+import SummaryStats from "../features/dashboard/SummaryStats";
+import ErrorBanner from "../ui/ErrorBanner";
 
 function Dashboard() {
-  const { holdings, totalValue, change24hPct } = usePortfolioWithPrices();
-  const { user } = useAuth();
-
-  const cash = user?.cash_usd ?? 0;
-  const totalCashAndHoldingsValue = totalValue + cash;
+  const { holdings, summary, loading, error, reload } = usePortfolio();
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-4">
-      <DashboardHeader
-        totalValue={totalCashAndHoldingsValue}
-        change24hPct={change24hPct}
-        cash={cash}
-      />
-      <PerformanceAndAllocation holdings={holdings} cash_usd={cash} />
-    </main>
+    <div className="space-y-4 lg:space-y-6">
+      {error && <ErrorBanner message={error.message} onRetry={reload} />}
+      <SummaryStats summary={summary} loading={loading} />
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+        <PerformancePanel className="lg:col-span-8" />
+        <AllocationPanel
+          className="lg:col-span-4"
+          holdings={holdings}
+          summary={summary}
+          loading={loading}
+        />
+        <PositionsPanel className="lg:col-span-7" holdings={holdings} loading={loading} />
+        <MarketMovers className="lg:col-span-5" />
+      </div>
+    </div>
   );
 }
 
