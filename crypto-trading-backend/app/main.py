@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .db import Base, engine
+from .db import engine
 from .routers import auth, market, orders, portfolio
 
 app = FastAPI(title="Crypto Portfolio Simulator API")
@@ -25,9 +25,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-Base.metadata.create_all(bind=engine)
-
 
 app.include_router(auth.router)
 app.include_router(portfolio.router)

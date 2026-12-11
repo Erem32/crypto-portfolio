@@ -1,7 +1,10 @@
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
@@ -30,7 +33,24 @@ def _create_test_database() -> None:
     admin_engine.dispose()
 
 
+def alembic_config() -> Config:
+    config = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", TEST_DATABASE_URL)
+    return config
+
+
+def _migrate_from_scratch() -> None:
+    """Start every test run from an empty schema, built only by migrations."""
+    engine = create_engine(TEST_DATABASE_URL)
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+    engine.dispose()
+    command.upgrade(alembic_config(), "head")
+
+
 _create_test_database()
+_migrate_from_scratch()
 
 from fastapi.testclient import TestClient  # noqa: E402
 
