@@ -85,10 +85,12 @@ FAKE_COINS = [
 @pytest.fixture(autouse=True)
 def fake_market(monkeypatch: pytest.MonkeyPatch) -> list[schemas.MarketCoin]:
     """Tests never call the real CoinGecko API, and the cache starts empty."""
-    monkeypatch.setattr(market, "fetch_from_coingecko", lambda: FAKE_COINS)
+    # A fresh list per test, so a test can change prices without leaking.
+    coins = list(FAKE_COINS)
+    monkeypatch.setattr(market, "fetch_from_coingecko", lambda: coins)
     monkeypatch.setattr(market, "_cached_data", None)
     monkeypatch.setattr(market, "_cached_at", None)
-    return FAKE_COINS
+    return coins
 
 
 @pytest.fixture(autouse=True)

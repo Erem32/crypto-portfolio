@@ -70,10 +70,6 @@ class EmailChange(BaseModel):
     email: EmailStr
 
 
-class NetWorthSnapshotIn(BaseModel):
-    net_worth_usd: Decimal
-
-
 class NetWorthSnapshotOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     date: date
