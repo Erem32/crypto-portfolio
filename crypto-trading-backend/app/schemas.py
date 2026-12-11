@@ -36,15 +36,6 @@ class HoldingOut(BaseModel):
     sparkline: list[float] | None = None
 
 
-class HoldingCreate(BaseModel):
-    symbol: str
-    name: str
-    logo: str | None = None
-    price: Decimal
-    quantity: Decimal
-    change24hPct: Decimal
-
-
 class MarketCoin(BaseModel):
     symbol: str
     name: str

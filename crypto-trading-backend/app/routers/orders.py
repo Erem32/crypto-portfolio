@@ -11,11 +11,10 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 
 
 def get_cached_coin_per_symbol(symbol: str) -> schemas.MarketCoin | None:
-    coins = get_market_data()
-    symbol_upper = symbol.upper()
-
-    for coin in coins:
-        if coin.symbol.upper() == symbol_upper:
+    """Find a coin in the market data, ignoring case and surrounding spaces."""
+    wanted = symbol.strip().upper()
+    for coin in get_market_data():
+        if coin.symbol.upper() == wanted:
             return coin
     return None
 
@@ -49,12 +48,8 @@ def sell(
     if coin is None:
         raise HTTPException(404, detail="Symbol not found in current market data")
 
-    symbol_upper = payload.symbol.upper()
-
     try:
-        return trading.sell(
-            db, current_user.id, symbol_upper, coin.priceUSD, payload.quantity
-        )
+        return trading.sell(db, current_user.id, coin, payload.quantity)
     except trading.AssetNotOwned as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except trading.OrderError as exc:
