@@ -65,7 +65,7 @@ function HeaderProfile() {
         </span>
         <span className="hidden flex-col items-start sm:flex">
           <span className="max-w-[180px] truncate text-xs text-fg-muted">
-            {user.email}
+            {user.is_demo ? "Demo account" : user.email}
           </span>
           <span className="num text-sm font-semibold text-fg">
             {formatUSD(user.cash_usd ?? 0)}
