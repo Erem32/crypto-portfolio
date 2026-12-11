@@ -36,3 +36,8 @@ export function changeEmail({ email }) {
     body: JSON.stringify({ email }),
   });
 }
+
+/** Creates a throwaway demo account with a starter portfolio. */
+export function startDemo() {
+  return apiFetch("/auth/demo", { method: "POST" });
+}
