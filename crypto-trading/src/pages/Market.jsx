@@ -1,60 +1,104 @@
 import { useMemo, useState } from "react";
+import { SearchX } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import MarketHeader from "../features/market/MarketHeader";
-import MarketTable from "../features/market/MarketTable";
-import BuyModal from "../features/market/BuyModal";
 import { useMarket } from "../../api/useMarket";
 import { useAuth } from "../../context/AuthContext";
+import BuyModal from "../features/market/BuyModal";
+import MarketTable from "../features/market/MarketTable";
+import { nextSort, sortCoins } from "../features/market/sortCoins";
+import { Card, CardHeader } from "../ui/Card";
+import ErrorBanner from "../ui/ErrorBanner";
+import SearchCryptocurrencyInput from "../ui/SearchCryptocurrencyInput";
+import Skeleton from "../ui/Skeleton";
+
+function LiveBadge() {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2 py-1 text-[11px] font-medium text-fg-muted">
+      <span className="relative flex size-1.5">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-gain opacity-60" />
+        <span className="relative inline-flex size-1.5 rounded-full bg-gain" />
+      </span>
+      Live · 30s
+    </span>
+  );
+}
 
 function MarketPage() {
   const { coins, isLoading, error } = useMarket();
-  const [search, setSearch] = useState("");
-  const [selectedCoin, setSelectedCoin] = useState(null);
-  const [isBuyOpen, setIsBuyOpen] = useState(false);
-  const navigate = useNavigate();
   const { user, refreshUser } = useAuth();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState({ key: "rank", dir: "asc" });
+  const [buying, setBuying] = useState(null);
 
-  const cash = user?.cash_usd ?? 0;
-
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
+    const ranked = coins.map((coin, i) => ({ ...coin, rank: i + 1 }));
     const q = search.trim().toLowerCase();
-    if (!q) return coins;
-    return coins.filter(
-      (c) =>
-        c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-    );
-  }, [search, coins]);
+    const filtered = q
+      ? ranked.filter(
+          (c) => c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+        )
+      : ranked;
+    return sortCoins(filtered, sort);
+  }, [coins, search, sort]);
 
-  const handleBuy = (coin) => {
-    setSelectedCoin(coin);
-    setIsBuyOpen(true);
-  };
-
-  async function handleClose() {
-    setIsBuyOpen(false);
-    setSelectedCoin(null);
+  async function handleBought() {
     await refreshUser();
-  }
-
-  function handleConfirm() {
     navigate("/portfolio");
   }
 
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>{error.message}</p>;
-
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4 ">
-      <MarketHeader search={search} onSearchChange={setSearch} />
-      <MarketTable coins={filtered} loading={isLoading} onBuy={handleBuy} />
+    <>
+      <Card>
+        <CardHeader
+          title="Market"
+          description={coins.length ? `Top ${coins.length} coins by market cap` : "Live prices"}
+          action={
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <LiveBadge />
+              <SearchCryptocurrencyInput
+                value={search}
+                onChangeValue={setSearch}
+                className="flex-1 sm:w-64"
+              />
+            </div>
+          }
+        />
+        <div className="mt-3">
+          {isLoading ? (
+            <div className="space-y-2 p-4">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} className="h-12" />
+              ))}
+            </div>
+          ) : error ? (
+            <div className="p-4">
+              <ErrorBanner message="Market data is temporarily unavailable." />
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="px-4 py-14 text-center">
+              <SearchX aria-hidden="true" className="mx-auto size-8 text-fg-subtle" />
+              <p className="mt-3 text-sm text-fg">No coins match “{search}”</p>
+            </div>
+          ) : (
+            <MarketTable
+              coins={rows}
+              sort={sort}
+              onSort={(key) => setSort((s) => nextSort(s, key))}
+              onBuy={setBuying}
+            />
+          )}
+        </div>
+      </Card>
+
       <BuyModal
-        open={isBuyOpen}
-        coin={selectedCoin}
-        onClose={handleClose}
-        onConfirm={handleConfirm}
-        cash={cash}
+        open={Boolean(buying)}
+        coin={buying}
+        cash={user?.cash_usd ?? 0}
+        onClose={() => setBuying(null)}
+        onConfirm={handleBought}
       />
-    </section>
+    </>
   );
 }
 

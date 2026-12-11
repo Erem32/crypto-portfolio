@@ -1,76 +1,75 @@
+import { useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { getRecentTransactions } from "../../api/apiTransactions";
 import { useAuth } from "../../context/AuthContext";
 import AccountPerformanceStats from "../features/account/AccountPerformanceStats";
-import AccountBasicInfo from "../features/account/AccountBasicInfo";
 import AccountSecurityForm from "../features/account/AccountSecurityForm";
 import AccountTransactionPanel from "../features/account/AccountTransactionPanel";
+import { formatUSD } from "../lib/format";
+import { initialsOf } from "../lib/initials";
+import { Button } from "../ui/Button";
+import { Card, CardHeader } from "../ui/Card";
 
 function Account() {
   const navigate = useNavigate();
-  const { user, loading, logout, refreshUser } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
+  const [tx, setTx] = useState({ items: [], loading: true, error: "" });
 
-  if (loading) {
-    return (
-      <section className="mx-auto max-w-3xl space-y-4">
-        <div className="rounded-2xl border border-line bg-surface p-6 ">
-          <div className="h-5 w-32 rounded-full bg-surface-3 animate-pulse mb-4" />
-          <div className="space-y-2">
-            <div className="h-4 w-48 rounded-full bg-surface-3 animate-pulse" />
-            <div className="h-4 w-40 rounded-full bg-surface-3 animate-pulse" />
-            <div className="h-4 w-36 rounded-full bg-surface-3 animate-pulse" />
-          </div>
-        </div>
-      </section>
-    );
-  }
+  useEffect(() => {
+    let cancelled = false;
+    getRecentTransactions(10)
+      .then((items) => !cancelled && setTx({ items, loading: false, error: "" }))
+      .catch((err) => !cancelled && setTx({ items: [], loading: false, error: err.message }));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  if (!user) {
-    return (
-      <section className="mx-auto max-w-3xl space-y-4">
-        <div className="rounded-2xl border border-line bg-surface p-6 ">
-          <p className="text-sm text-fg-muted">
-            You are not logged in.{" "}
-            <button
-              className="text-accent-strong hover:underline"
-              onClick={() => navigate("/login")}
-            >
-              Go to login
-            </button>
-          </p>
-        </div>
-      </section>
-    );
+  function handleLogout() {
+    logout();
+    navigate("/login");
   }
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4">
-      <AccountPerformanceStats user={user} />
-      <AccountBasicInfo user={user} />
-      <AccountSecurityForm user={user} refreshUser={refreshUser} />
-      <AccountTransactionPanel />
+    <div className="space-y-4 lg:space-y-6">
+      <AccountPerformanceStats transactions={tx.items} />
 
-      {/* Navigation / logout */}
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => navigate("/dashboard")}
-          className="inline-flex items-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-fg hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-accent"
-        >
-          Back to dashboard
-        </button>
+      <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
+        <Card className="lg:col-span-2">
+          <CardHeader title="Profile" />
+          <div className="flex items-center gap-4 p-4 sm:p-5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-[#9b5cff] text-base font-semibold text-white">
+              {initialsOf(user.email)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-fg">{user.email}</p>
+              <p className="num text-xs text-fg-subtle">Account #{user.id}</p>
+            </div>
+          </div>
+          <dl className="mx-4 mb-4 flex items-center justify-between rounded-lg border border-line bg-canvas/60 px-3 py-2.5 sm:mx-5">
+            <dt className="text-sm text-fg-muted">Cash balance</dt>
+            <dd className="num text-sm font-semibold text-fg">{formatUSD(user.cash_usd)}</dd>
+          </dl>
+          <div className="border-t border-line p-4 sm:p-5">
+            <Button variant="secondary" size="sm" onClick={handleLogout}>
+              <LogOut aria-hidden="true" className="size-3.5" />
+              Log out
+            </Button>
+          </div>
+        </Card>
 
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            navigate("/login");
-          }}
-          className="inline-flex items-center rounded-lg bg-loss px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-loss"
-        >
-          Log out
-        </button>
+        <div className="lg:col-span-3">
+          <AccountSecurityForm user={user} refreshUser={refreshUser} />
+        </div>
       </div>
-    </section>
+
+      <AccountTransactionPanel
+        transactions={tx.items}
+        loading={tx.loading}
+        error={tx.error}
+      />
+    </div>
   );
 }
 
