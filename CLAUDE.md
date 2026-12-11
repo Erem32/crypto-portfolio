@@ -34,6 +34,9 @@ python -m venv .venv
 alembic upgrade head                              # apply
 alembic revision --autogenerate -m "describe it"  # after changing app/models.py
 
+# Dependencies (from crypto-trading-backend/): edit requirements.in, then
+uv pip compile requirements.in --universal --python-version 3.12 -o requirements.txt
+
 # Frontend setup (from crypto-trading/)
 npm install
 
