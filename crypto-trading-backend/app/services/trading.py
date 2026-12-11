@@ -80,15 +80,17 @@ def buy(
             symbol=symbol,
             name=coin.name,
             logo=coin.logoUrl or "",
-            price=coin.priceUSD,
             quantity=quantity,
-            change24hPct=coin.change24hPct,
+            avg_cost_usd=coin.priceUSD,
         )
         db.add(holding)
     else:
-        holding.quantity += quantity
-        holding.price = coin.priceUSD
-        holding.change24hPct = coin.change24hPct
+        # Weighted average of what was paid for the old and the new coins.
+        total_quantity = holding.quantity + quantity
+        holding.avg_cost_usd = (
+            holding.quantity * holding.avg_cost_usd + quantity * coin.priceUSD
+        ) / total_quantity
+        holding.quantity = total_quantity
         if coin.logoUrl:
             holding.logo = coin.logoUrl
 
