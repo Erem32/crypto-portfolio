@@ -107,8 +107,12 @@ def buy(
 
 
 def sell(
-    db: Session, user_id: int, symbol: str, unit_price: Decimal, quantity: Decimal
+    db: Session, user_id: int, coin: schemas.MarketCoin, quantity: Decimal
 ) -> models.Transaction:
+    # Buy and sell both take the symbol from market data, so they always match.
+    symbol = coin.symbol.upper()
+    unit_price = coin.priceUSD
+
     user = _lock_user(db, user_id)
     holding = _lock_holding(db, user_id, symbol)
 
