@@ -22,8 +22,8 @@ def _require(name: str) -> str:
 
 
 def _normalise_database_url(url: str) -> str:
-    """Make hosted URLs (postgres://, postgresql://) use the psycopg 3 driver."""
-    for prefix in ("postgres://", "postgresql://"):
+    """Make every Postgres URL use the psycopg 3 driver, the only one installed."""
+    for prefix in ("postgres://", "postgresql://", "postgresql+psycopg2://"):
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url.removeprefix(prefix)
     return url

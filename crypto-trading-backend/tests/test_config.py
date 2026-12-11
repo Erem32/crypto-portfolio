@@ -41,6 +41,7 @@ def test_app_refuses_to_start_without_required_settings(
             "postgresql+psycopg://u:p@host/db?sslmode=require",
         ),
         ("postgresql+psycopg://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
+        ("postgresql+psycopg2://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
     ],
 )
 def test_database_url_uses_psycopg_driver(url: str, expected: str) -> None:
