@@ -1,7 +1,7 @@
 import { formatChange24h, formatUSD } from "../../lib/format";
 import DataCell from "../../ui/DataCell";
 
-function DasboardHeader({ className, change24hPct, totalValue, cash }) {
+function DashboardHeader({ className, change24hPct, totalValue, cash }) {
   const { changeWithSign, changeTone } = formatChange24h(change24hPct);
   return (
     <header
@@ -27,4 +27,4 @@ function DasboardHeader({ className, change24hPct, totalValue, cash }) {
   );
 }
 
-export default DasboardHeader;
+export default DashboardHeader;
