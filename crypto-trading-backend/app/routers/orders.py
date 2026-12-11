@@ -1,21 +1,13 @@
-from decimal import ROUND_HALF_UP, Decimal
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..db import get_db
+from ..services import trading
 from .auth import get_current_user
 from .market import get_market_data
 
 router = APIRouter(prefix="/orders", tags=["orders"])
-
-CENT = Decimal("0.01")
-
-
-def to_cents(amount: Decimal) -> Decimal:
-    """Round a dollar amount to whole cents, the way the balance is stored."""
-    return amount.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def get_cached_coin_per_symbol(symbol: str) -> schemas.MarketCoin | None:
@@ -34,10 +26,6 @@ def buy(
     db: Session = Depends(get_db),
     current_user: models.Users = Depends(get_current_user),
 ):
-
-    if payload.quantity <= 0:
-        raise HTTPException(status_code=400, detail="Quantity must be more than 0")
-
     coin = get_cached_coin_per_symbol(payload.symbol)
     if coin is None:
         raise HTTPException(
@@ -45,61 +33,10 @@ def buy(
             detail="Symbol not found in current market data",
         )
 
-    unit_price = coin.priceUSD
-    total_value = to_cents(payload.quantity * unit_price)
-    symbol_upper = coin.symbol.upper()
-
-    if current_user.cash_usd < total_value:
-        raise HTTPException(
-            status_code=400,
-            detail="Insufficient cash balance to complete this purchase",
-        )
-
-    current_user.cash_usd -= total_value
-
-    tx = models.Transaction(
-        user_id=current_user.id,
-        symbol=symbol_upper,
-        side="BUY",
-        quantity=payload.quantity,
-        price_usd=unit_price,
-        total_value_usd=total_value,
-    )
-
-    holding = (
-        db.query(models.Holdings)
-        .filter(
-            models.Holdings.user_id == current_user.id,
-            models.Holdings.symbol == symbol_upper,
-        )
-        .first()
-    )
-
-    logo_value = coin.logoUrl or ""
-
-    if holding is None:
-        holding = models.Holdings(
-            user_id=current_user.id,
-            symbol=symbol_upper,
-            name=coin.name,
-            logo=logo_value,
-            price=unit_price,
-            quantity=payload.quantity,
-            change24hPct=coin.change24hPct,
-        )
-        db.add(holding)
-    else:
-        holding.quantity += payload.quantity
-        holding.price = unit_price
-        holding.change24hPct = coin.change24hPct
-        if logo_value:
-            holding.logo = logo_value
-
-    db.add(tx)
-    db.commit()
-    db.refresh(tx)
-
-    return tx
+    try:
+        return trading.buy(db, current_user.id, coin, payload.quantity)
+    except trading.OrderError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/sell", response_model=schemas.TransactionOut)
@@ -108,54 +45,20 @@ def sell(
     current_user: models.Users = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if payload.quantity <= 0:
-        raise HTTPException(400, detail="Quantity must be a postitive value")
-
     coin = get_cached_coin_per_symbol(payload.symbol)
     if coin is None:
         raise HTTPException(404, detail="Symbol not found in current market data")
 
-    unit_price = coin.priceUSD
     symbol_upper = payload.symbol.upper()
 
-    holding = (
-        db.query(models.Holdings)
-        .filter(
-            models.Holdings.user_id == current_user.id,
-            models.Holdings.symbol == symbol_upper,
+    try:
+        return trading.sell(
+            db, current_user.id, symbol_upper, coin.priceUSD, payload.quantity
         )
-        .first()
-    )
-
-    if holding is None:
-        raise HTTPException(404, detail="You do not own this asset")
-
-    if holding.quantity < payload.quantity:
-        raise HTTPException(400, detail="Insufficient quantity to sell")
-
-    total_value = to_cents(payload.quantity * unit_price)
-
-    holding.quantity -= payload.quantity
-
-    if holding.quantity <= 0:
-        db.delete(holding)
-
-    current_user.cash_usd += total_value
-
-    tx = models.Transaction(
-        user_id=current_user.id,
-        symbol=symbol_upper,
-        side="SELL",
-        quantity=payload.quantity,
-        price_usd=unit_price,
-        total_value_usd=total_value,
-    )
-
-    db.add(tx)
-    db.commit()
-    db.refresh(tx)
-
-    return tx
+    except trading.AssetNotOwned as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except trading.OrderError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/history", response_model=list[schemas.TransactionOut])
