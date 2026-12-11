@@ -1,0 +1,79 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { cn } from "../lib/cn";
+
+export function Table({ className, children }) {
+  return (
+    <div className="-mx-px overflow-x-auto">
+      <table className={cn("w-full border-collapse text-sm", className)}>
+        {children}
+      </table>
+    </div>
+  );
+}
+
+export function Th({ className, align = "left", children, ...props }) {
+  return (
+    <th
+      scope="col"
+      className={cn(
+        "h-10 border-b border-line px-2 text-[11px] font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase first:pl-4 last:pr-4 sm:px-3 sm:first:pl-5 sm:last:pr-5",
+        align === "right" ? "text-right" : "text-left",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </th>
+  );
+}
+
+/** A header cell that sorts the table when clicked. */
+export function SortableTh({ label, sortKey, sort, onSort, align, className }) {
+  const active = sort.key === sortKey;
+  const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <Th
+      align={align}
+      className={className}
+      aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={cn(
+          "inline-flex items-center gap-1 uppercase hover:text-fg",
+          active && "text-fg-muted"
+        )}
+      >
+        {label}
+        <Icon aria-hidden="true" className="size-3" />
+      </button>
+    </Th>
+  );
+}
+
+export function Td({ className, align = "left", children, ...props }) {
+  return (
+    <td
+      className={cn(
+        "h-14 border-b border-line/60 px-2 whitespace-nowrap first:pl-4 last:pr-4 sm:px-3 sm:first:pl-5 sm:last:pr-5",
+        align === "right" && "text-right",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </td>
+  );
+}
+
+export function Tr({ className, children, ...props }) {
+  return (
+    <tr
+      className={cn("transition-colors last:[&>td]:border-b-0 hover:bg-surface-2/60", className)}
+      {...props}
+    >
+      {children}
+    </tr>
+  );
+}
