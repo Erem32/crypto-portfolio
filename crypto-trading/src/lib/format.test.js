@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatChange24h, formatUSD } from "./format";
+import {
+  formatChange24h,
+  formatPct,
+  formatPrice,
+  formatQty,
+  formatSignedUSD,
+  formatUSD,
+  toneOf,
+} from "./format";
 
 describe("formatUSD", () => {
   it("formats a number as US dollars", () => {
@@ -30,5 +38,50 @@ describe("formatChange24h", () => {
 
   it("falls back to zero when the value is missing", () => {
     expect(formatChange24h(undefined).changeWithSign).toBe("0.00%");
+  });
+});
+
+describe("formatPrice", () => {
+  it("uses cents for prices above a dollar", () => {
+    expect(formatPrice(50123.456)).toBe("$50,123.46");
+  });
+
+  it("keeps significant digits for small prices", () => {
+    expect(formatPrice(0.00001234)).toBe("$0.00001234");
+  });
+});
+
+describe("formatSignedUSD", () => {
+  it("shows the sign before the dollar sign", () => {
+    expect(formatSignedUSD(12.3)).toBe("+$12.30");
+    expect(formatSignedUSD(-4)).toBe("-$4.00");
+    expect(formatSignedUSD(0)).toBe("$0.00");
+  });
+});
+
+describe("formatPct", () => {
+  it("adds a plus sign to gains", () => {
+    expect(formatPct(4.761)).toBe("+4.76%");
+    expect(formatPct(-2)).toBe("-2.00%");
+  });
+
+  it("shows a dash when there is no value", () => {
+    expect(formatPct(null)).toBe("—");
+  });
+});
+
+describe("formatQty", () => {
+  it("drops trailing zeros", () => {
+    expect(formatQty(0.1)).toBe("0.1");
+    expect(formatQty(1234.5)).toBe("1,234.5");
+  });
+});
+
+describe("toneOf", () => {
+  it("maps signs to tones", () => {
+    expect(toneOf(1)).toBe("gain");
+    expect(toneOf(-1)).toBe("loss");
+    expect(toneOf(0)).toBe("flat");
+    expect(toneOf(NaN)).toBe("flat");
   });
 });
