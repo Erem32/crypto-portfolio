@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "../lib/cn";
 
+/** A dense data table. Wide tables scroll sideways instead of clipping. */
 export function Table({ className, children }) {
   return (
-    <div className="-mx-px overflow-x-auto">
-      <table className={cn("w-full border-collapse text-sm", className)}>
+    <div className="overflow-x-auto">
+      <table className={cn("w-full border-collapse text-[13px]", className)}>
         {children}
       </table>
     </div>
@@ -16,7 +17,7 @@ export function Th({ className, align = "left", children, ...props }) {
     <th
       scope="col"
       className={cn(
-        "h-10 border-b border-line px-2 text-[11px] font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase first:pl-4 last:pr-4 sm:px-3 sm:first:pl-5 sm:last:pr-5",
+        "h-9 border-b border-line px-3 text-2xs font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase first:pl-4 last:pr-4",
         align === "right" ? "text-right" : "text-left",
         className
       )}
@@ -56,7 +57,7 @@ export function Td({ className, align = "left", children, ...props }) {
   return (
     <td
       className={cn(
-        "h-14 border-b border-line/60 px-2 whitespace-nowrap first:pl-4 last:pr-4 sm:px-3 sm:first:pl-5 sm:last:pr-5",
+        "h-11 border-b border-line-soft px-3 whitespace-nowrap first:pl-4 last:pr-4",
         align === "right" && "text-right",
         className
       )}
