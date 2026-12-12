@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useMarket } from "../../../api/useMarket";
 import { formatPrice } from "../../lib/format";
 import { Card, CardHeader } from "../../ui/Card";
@@ -15,7 +16,7 @@ function MoverList({ title, coins }) {
         {coins.map((c) => (
           <li key={c.symbol} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-2">
             <CoinIcon src={c.logoUrl} symbol={c.symbol} className="size-6" />
-            <span className="flex-1 text-sm font-medium text-fg">{c.symbol}</span>
+            <Link to={`/market/${c.symbol}`} className="flex-1 text-sm font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{c.symbol}</Link>
             <span className="num text-xs text-fg-muted">{formatPrice(c.priceUSD)}</span>
             <Change value={c.change24hPct} className="w-20 justify-end text-xs" />
           </li>
