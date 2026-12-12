@@ -7,7 +7,7 @@ import Skeleton from "../../ui/Skeleton";
 import { Table, Td, Th, Tr } from "../../ui/Table";
 
 const formatWhen = (iso) =>
-  new Date(iso).toLocaleString(undefined, {
+  new Date(iso).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
     hour: "2-digit",

@@ -35,7 +35,7 @@ function Account() {
     <div className="space-y-4 lg:space-y-6">
       <AccountPerformanceStats transactions={tx.items} />
 
-      <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
         <Card className="lg:col-span-2">
           <CardHeader title="Profile" />
           <div className="flex items-center gap-4 p-4 sm:p-5">

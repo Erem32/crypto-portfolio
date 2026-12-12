@@ -13,7 +13,7 @@ function Dashboard() {
     <div className="space-y-4 lg:space-y-6">
       {error && <ErrorBanner message={error.message} onRetry={reload} />}
       <SummaryStats summary={summary} loading={loading} />
-      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
         <PerformancePanel className="lg:col-span-8" />
         <AllocationPanel
           className="lg:col-span-4"

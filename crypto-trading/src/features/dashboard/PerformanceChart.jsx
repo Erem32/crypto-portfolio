@@ -11,7 +11,7 @@ import {
 import { formatCompactUSD, formatUSD } from "../../lib/format";
 
 const formatDay = (ms) =>
-  new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
