@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 import { SettingsProvider } from "../context/SettingsContext";
 import ProtectedRoute from "./ui/ProtectedRoute";
@@ -7,7 +7,6 @@ import Market from "./pages/Market";
 import Coin from "./pages/Coin";
 import History from "./pages/History";
 import Portfolio from "./pages/Portfolio";
-import Settings from "./pages/Settings";
 import Account from "./pages/Account";
 import PageNotFound from "./pages/PageNotFound";
 import AppLayout from "./ui/AppLayout";
@@ -66,14 +65,7 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
-                <Route
-                  path="settings"
-                  element={
-                    <ProtectedRoute>
-                      <Settings />
-                    </ProtectedRoute>
-                  }
-                />
+                <Route path="settings" element={<Navigate to="/account" replace />} />
                 <Route
                   path="account"
                   element={
