@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
+/** The page title for a top-level page; detail pages render their own. */
 export function titleForPath(pathname) {
-  return NAV_ITEMS.find((item) => pathname.startsWith(item.to))?.label ?? "";
+  return NAV_ITEMS.find((item) => pathname === item.to)?.label ?? "";
 }
