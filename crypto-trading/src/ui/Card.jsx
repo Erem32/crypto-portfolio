@@ -1,12 +1,10 @@
 import { cn } from "../lib/cn";
 
+/** A bordered panel. Pages are built from these. */
 export function Card({ className, children, ...props }) {
   return (
     <section
-      className={cn(
-        "rounded-xl border border-line bg-surface shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]",
-        className
-      )}
+      className={cn("min-w-0 rounded-xl border border-line bg-surface", className)}
       {...props}
     >
       {children}
@@ -14,18 +12,19 @@ export function Card({ className, children, ...props }) {
   );
 }
 
+/** The panel's title row, separated from the content by a line. */
 export function CardHeader({ title, description, action, className }) {
   return (
     <header
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5",
+        "flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3",
         className
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        <h2 className="text-[13px] font-semibold text-fg">{title}</h2>
         {description && (
-          <p className="mt-0.5 text-xs text-fg-muted">{description}</p>
+          <p className="mt-0.5 text-2xs text-fg-subtle">{description}</p>
         )}
       </div>
       {action}
@@ -34,5 +33,5 @@ export function CardHeader({ title, description, action, className }) {
 }
 
 export function CardBody({ className, children }) {
-  return <div className={cn("p-4 sm:p-5", className)}>{children}</div>;
+  return <div className={cn("p-4", className)}>{children}</div>;
 }
