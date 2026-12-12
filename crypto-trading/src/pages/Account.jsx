@@ -18,7 +18,7 @@ function Account() {
 
   useEffect(() => {
     let cancelled = false;
-    getRecentTransactions(10)
+    getRecentTransactions(5)
       .then((items) => !cancelled && setTx({ items, loading: false, error: "" }))
       .catch((err) => !cancelled && setTx({ items: [], loading: false, error: err.message }));
     return () => {

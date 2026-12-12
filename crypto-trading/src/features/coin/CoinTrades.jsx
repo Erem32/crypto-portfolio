@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { getTransactions } from "../../../api/apiTransactions";
 import { formatDateTime, formatPrice, formatQty, formatUSD } from "../../lib/format";
-import { cn } from "../../lib/cn";
 import { Card, CardHeader } from "../../ui/Card";
 import ErrorBanner from "../../ui/ErrorBanner";
+import SideBadge from "../../ui/SideBadge";
 import { Table, Td, Th, Tr } from "../../ui/Table";
 
 const LIMIT = 5;
@@ -53,14 +53,7 @@ function CoinTrades({ symbol, version }) {
               <Tr key={tx.id}>
                 <Td className="whitespace-nowrap text-fg-muted">{formatDateTime(tx.created_at)}</Td>
                 <Td>
-                  <span
-                    className={cn(
-                      "text-2xs font-semibold",
-                      tx.side === "BUY" ? "text-gain" : "text-loss"
-                    )}
-                  >
-                    {tx.side}
-                  </span>
+                  <SideBadge side={tx.side} />
                 </Td>
                 <Td align="right" className="num">{formatQty(tx.quantity)}</Td>
                 <Td align="right" className="num">{formatPrice(tx.price_usd)}</Td>
