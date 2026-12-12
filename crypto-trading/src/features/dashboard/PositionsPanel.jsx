@@ -57,7 +57,7 @@ function PositionsPanel({ holdings, loading, className }) {
               >
                 <CoinIcon src={h.logo} symbol={h.symbol} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-fg">{h.symbol}</p>
+                  <Link to={`/market/${h.symbol}`} className="text-sm font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{h.symbol}</Link>
                   <p className="num truncate text-xs text-fg-subtle">
                     {formatQty(h.quantity)} @ {formatUSD(h.avg_cost_usd)}
                   </p>

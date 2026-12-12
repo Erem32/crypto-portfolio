@@ -64,6 +64,11 @@ export const formatShortDate = (value) => shortDate.format(new Date(value));
 /** "Dec 12, 4:43 PM", from a timestamp in ms or an ISO string. */
 export const formatDateTime = (value) => dateTime.format(new Date(value));
 
+const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+
+/** "4:43 PM", from a timestamp in ms or an ISO string. */
+export const formatTime = (value) => time.format(new Date(value));
+
 /** "gain", "loss" or "flat", used to pick a colour. */
 export function toneOf(n) {
   if (!Number.isFinite(n) || n === 0) return "flat";

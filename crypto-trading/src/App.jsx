@@ -4,6 +4,7 @@ import { SettingsProvider } from "../context/SettingsContext";
 import ProtectedRoute from "./ui/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import Market from "./pages/Market";
+import Coin from "./pages/Coin";
 import Portfolio from "./pages/Portfolio";
 import Settings from "./pages/Settings";
 import Account from "./pages/Account";
@@ -37,6 +38,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <Market />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="market/:symbol"
+                  element={
+                    <ProtectedRoute>
+                      <Coin />
                     </ProtectedRoute>
                   }
                 />
