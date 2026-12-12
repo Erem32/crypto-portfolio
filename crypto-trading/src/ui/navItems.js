@@ -1,4 +1,5 @@
 import {
+  History,
   LayoutDashboard,
   LineChart,
   Settings,
@@ -10,6 +11,7 @@ export const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/market", label: "Market", icon: LineChart },
   { to: "/portfolio", label: "Portfolio", icon: Wallet },
+  { to: "/history", label: "History", icon: History },
   { to: "/account", label: "Account", icon: UserRound },
   { to: "/settings", label: "Settings", icon: Settings },
 ];

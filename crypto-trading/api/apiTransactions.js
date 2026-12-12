@@ -33,3 +33,17 @@ export async function getRecentTransactions(limit = 10) {
   const { items } = await getTransactions({ page: 1, pageSize: limit });
   return items;
 }
+
+/** Downloads every trade matching the filters as trades.csv. */
+export async function downloadTransactionsCsv(filters = {}) {
+  // The export covers every matching trade, so paging is left out.
+  const query = historyQuery({ ...filters, page: undefined, pageSize: undefined });
+  const res = await apiFetch(`/orders/history.csv?${query}`);
+  if (!res.ok) throw new Error(await errorMessage(res, "Failed to export transactions"));
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "trades.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
