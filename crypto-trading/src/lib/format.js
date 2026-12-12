@@ -46,6 +46,24 @@ export function formatQty(n) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(n);
 }
 
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
+
+const dateTime = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** "Dec 6", from a timestamp in ms or an ISO string. */
+export const formatShortDate = (value) => shortDate.format(new Date(value));
+
+/** "Dec 12, 4:43 PM", from a timestamp in ms or an ISO string. */
+export const formatDateTime = (value) => dateTime.format(new Date(value));
+
 /** "gain", "loss" or "flat", used to pick a colour. */
 export function toneOf(n) {
   if (!Number.isFinite(n) || n === 0) return "flat";

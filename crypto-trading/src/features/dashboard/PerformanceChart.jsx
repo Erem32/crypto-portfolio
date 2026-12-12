@@ -8,17 +8,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatCompactUSD, formatUSD } from "../../lib/format";
-
-const formatDay = (ms) =>
-  new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+import { formatCompactUSD, formatShortDate, formatUSD } from "../../lib/format";
 
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const { t, y } = payload[0].payload;
   return (
     <div className="rounded-lg border border-line-strong bg-surface-2 px-3 py-2 shadow-xl shadow-black/40">
-      <p className="text-[11px] text-fg-muted">{formatDay(t)}</p>
+      <p className="text-[11px] text-fg-muted">{formatShortDate(t)}</p>
       <p className="num text-sm font-semibold text-fg">{formatUSD(y)}</p>
     </div>
   );
@@ -46,7 +43,7 @@ function PerformanceChart({ points }) {
             type="number"
             scale="time"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={formatDay}
+            tickFormatter={formatShortDate}
             tick={{ fill: "var(--color-fg-subtle)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
