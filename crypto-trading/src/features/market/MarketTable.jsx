@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { formatPrice } from "../../lib/format";
 import { cn } from "../../lib/cn";
@@ -63,7 +64,7 @@ function MarketTable({ coins, sort, onSort, onBuy }) {
               <div className="flex items-center gap-3">
                 <CoinIcon src={coin.logoUrl} symbol={coin.symbol} />
                 <div className="min-w-0">
-                  <p className="font-medium text-fg">{coin.symbol}</p>
+                  <Link to={`/market/${coin.symbol}`} className="font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{coin.symbol}</Link>
                   <p className="hidden max-w-[9rem] truncate text-xs text-fg-subtle sm:block">{coin.name}</p>
                 </div>
               </div>
