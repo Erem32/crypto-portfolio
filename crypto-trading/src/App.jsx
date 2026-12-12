@@ -5,6 +5,7 @@ import ProtectedRoute from "./ui/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import Market from "./pages/Market";
 import Coin from "./pages/Coin";
+import History from "./pages/History";
 import Portfolio from "./pages/Portfolio";
 import Settings from "./pages/Settings";
 import Account from "./pages/Account";
@@ -54,6 +55,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <Portfolio />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="history"
+                  element={
+                    <ProtectedRoute>
+                      <History />
                     </ProtectedRoute>
                   }
                 />
