@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from jose import jwt
 
-from app.config import _normalise_database_url
+from app.config import _normalise_database_url, _parse_origins
 from app.security import ALGORITHM, SECRET_KEY, create_access_token
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -46,6 +46,23 @@ def test_app_refuses_to_start_without_required_settings(
 )
 def test_database_url_uses_psycopg_driver(url: str, expected: str) -> None:
     assert _normalise_database_url(url) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("", []),
+        ("https://a.example", ["https://a.example"]),
+        (
+            " https://a.example/ , https://b.example,,",
+            ["https://a.example", "https://b.example"],
+        ),
+    ],
+)
+def test_cors_origins_are_parsed_from_a_comma_separated_list(
+    value: str, expected: list[str]
+) -> None:
+    assert _parse_origins(value) == expected
 
 
 def test_access_token_expires_in_the_future() -> None:

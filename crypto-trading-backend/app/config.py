@@ -29,5 +29,21 @@ def _normalise_database_url(url: str) -> str:
     return url
 
 
+DEFAULT_CORS_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+
+def _parse_origins(value: str) -> list[str]:
+    """Split a comma-separated list of origins.
+
+    Browsers send the Origin header without a trailing slash, so one pasted
+    into the setting with a slash would never match.
+    """
+    return [o.strip().rstrip("/") for o in value.split(",") if o.strip()]
+
+
 DATABASE_URL = _normalise_database_url(_require("DATABASE_URL"))
 JWT_SECRET = _require("JWT_SECRET")
+# Frontends allowed to call the API from a browser. Defaults to the Vite dev server.
+CORS_ORIGINS = _parse_origins(os.getenv("CORS_ORIGINS", "")) or list(
+    DEFAULT_CORS_ORIGINS
+)

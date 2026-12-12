@@ -17,6 +17,7 @@ TEST_DATABASE_URL = os.getenv(
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["JWT_SECRET"] = "test-secret"
+os.environ["CORS_ORIGINS"] = "http://localhost:5173"
 
 
 def _create_test_database() -> None:
