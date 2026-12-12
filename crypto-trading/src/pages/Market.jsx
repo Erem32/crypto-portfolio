@@ -51,7 +51,7 @@ function MarketPage() {
     <>
       <Card>
         <CardHeader
-          title="Market"
+          title="Coins"
           description={coins.length ? `Top ${coins.length} coins by market cap` : "Live prices"}
           action={
             <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -64,7 +64,7 @@ function MarketPage() {
             </div>
           }
         />
-        <div className="mt-3">
+        <div>
           {isLoading ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 8 }, (_, i) => (
