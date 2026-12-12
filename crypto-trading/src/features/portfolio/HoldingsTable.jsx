@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatPrice, formatQty, formatSignedUSD, formatUSD, toneOf } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import Change from "../../ui/Change";
@@ -32,7 +33,7 @@ function HoldingsTable({ holdings, onSell }) {
               <div className="flex items-center gap-3">
                 <CoinIcon src={h.logo} symbol={h.symbol} />
                 <div className="min-w-0">
-                  <p className="font-medium text-fg">{h.symbol}</p>
+                  <Link to={`/market/${h.symbol}`} className="font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{h.symbol}</Link>
                   <p className="truncate text-xs text-fg-subtle">
                     <span className="md:hidden num">{formatQty(h.quantity)}</span>
                     <span className="hidden md:inline">{h.name}</span>

@@ -1,23 +1,18 @@
 import { useState } from "react";
-import { buyCoin } from "../../../api/apiOrders";
 import { formatPrice, formatUSD } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import CoinIcon from "../../ui/CoinIcon";
 import { Field } from "../../ui/Field";
 import Modal from "../../ui/Modal";
 import SummaryRows from "../../ui/SummaryRows";
-
-// Quantities are stored with up to 10 decimals; round "Max" down to stay
-// within the available cash.
-function floorTo(value, decimals) {
-  const factor = 10 ** decimals;
-  return Math.floor(value * factor) / factor;
-}
+import { floorTo } from "../orders/orderMath";
+import { useOrder } from "../orders/useOrder";
 
 function BuyModal({ coin, open, cash, onClose, onConfirm }) {
   const [quantity, setQuantity] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [inputError, setInputError] = useState("");
+  const { placeOrder, isSubmitting, error: orderError, clearError } = useOrder();
+  const error = inputError || orderError;
 
   if (!open || !coin) return null;
 
@@ -29,30 +24,25 @@ function BuyModal({ coin, open, cash, onClose, onConfirm }) {
 
   function close() {
     setQuantity("");
-    setError("");
+    setInputError("");
+    clearError();
     onClose();
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError("");
+    setInputError("");
 
     if (qty <= 0) {
-      setError("Enter a quantity greater than 0.");
+      setInputError("Enter a quantity greater than 0.");
       return;
     }
     if (exceedsCash) return;
 
-    try {
-      setIsSubmitting(true);
-      const tx = await buyCoin({ symbol: coin.symbol, quantity: qty });
-      onConfirm?.(tx);
-      close();
-    } catch (err) {
-      setError(err.message || "Something went wrong while buying.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const tx = await placeOrder({ side: "BUY", symbol: coin.symbol, quantity: qty });
+    if (!tx) return;
+    onConfirm?.(tx);
+    close();
   }
 
   return (
@@ -84,7 +74,7 @@ function BuyModal({ coin, open, cash, onClose, onConfirm }) {
             <button
               type="button"
               onClick={() =>
-                price > 0 && setQuantity(String(floorTo(safeCash / price, 6)))
+                price > 0 && setQuantity(String(floorTo(safeCash / price)))
               }
               className="text-xs font-medium text-accent-strong hover:text-fg"
             >
