@@ -1,24 +1,61 @@
 # Crypto Portfolio Simulator
 
-A full-stack application for simulated cryptocurrency trading. A FastAPI backend handles accounts, market data, orders, and portfolio history; a React frontend presents holdings and performance.
+[![CI](https://github.com/Erem32/crypto-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Erem32/crypto-portfolio/actions/workflows/ci.yml)
 
-**[Open the demo](https://peaceful-cascaron-37d88b.netlify.app/)** · **[Backend source](crypto-trading-backend/)** · **[Frontend source](crypto-trading/)**
+A paper-trading app for cryptocurrencies: start with $10,000 of simulated cash, buy and sell at live CoinGecko prices, and follow your profit and loss in a dense, trading-terminal style interface. FastAPI and PostgreSQL on the backend, React on the frontend.
 
-The demo uses virtual funds only. Its backend may sleep on free hosting; if data does not appear immediately, wait briefly and refresh.
+**[Open the live demo](https://crypto-portfolio-1.onrender.com/)**: click **Try the demo** for a fresh account with a starter portfolio, no sign-up needed. The API runs on a free plan and sleeps when idle, so the first request can take up to a minute; the app shows a "starting the server" screen until it answers.
 
-## What it does
+![Dashboard](docs/screenshots/dashboard.webp)
 
-- Provides account registration and JWT-based authentication.
-- Fetches prices for a fixed set of cryptocurrencies from CoinGecko, with a 30-second server-side cache.
-- Simulates buy and sell orders, validates balances, and records transactions and holdings.
-- Stores daily net-worth snapshots and displays portfolio performance with Recharts.
+| Coin detail | Trade history |
+|---|---|
+| ![Coin page with price chart and order panel](docs/screenshots/coin.webp) | ![Trade history with filters and CSV export](docs/screenshots/history.webp) |
 
-New accounts start with $10,000 in virtual funds.
+<p>
+  <img src="docs/screenshots/mobile-dashboard.webp" alt="Dashboard on a phone" width="260">
+  <img src="docs/screenshots/mobile-coin.webp" alt="Coin page on a phone" width="260">
+</p>
+
+## Features
+
+- **Market**: 14 coins with live prices, 24h change and 7-day sparklines, refreshed every 30 seconds.
+- **Coin pages**: an interactive price chart (1D, 7D, 1M, 1Y), market stats, your position in the coin, and a buy/sell panel with 25–100% shortcuts.
+- **Portfolio and dashboard**: net worth, unrealised profit and loss from each position's average cost, allocation, and a daily net-worth history.
+- **Trade history**: filter by coin, side and date range, page through results, and export the filtered list as CSV.
+- **Accounts**: registration and JWT sign-in, plus one-click demo accounts that clean themselves up after 24 hours.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B["Browser<br/>React + Vite (static files)"] -- "HTTPS, JSON, JWT" --> A["FastAPI<br/>SQLAlchemy + Alembic"]
+    A -- "SQL" --> D[("PostgreSQL")]
+    A -- "cached HTTP" --> C["CoinGecko API"]
+```
+
+| Part | Hosting | Code |
+|---|---|---|
+| Frontend | Render Static Site | [`crypto-trading/`](crypto-trading/) |
+| API | Render Web Service | [`crypto-trading-backend/`](crypto-trading-backend/) |
+| Database | Neon (serverless Postgres) | migrations in [`crypto-trading-backend/migrations/`](crypto-trading-backend/migrations/) |
+
+The browser never talks to the database or to CoinGecko directly: every price, total and balance comes from the API.
+
+## Engineering decisions
+
+- **Exact money arithmetic.** Amounts are `Numeric` columns and `Decimal` in Python (2 decimals for USD, 10 for coin quantities), never floats, so totals don't drift by fractions of a cent.
+- **No double spending.** An order locks the user's row and the affected holding with `SELECT ... FOR UPDATE` and changes them in one transaction. A test fires the same order from several threads at once and checks that cash can't go negative and coins can't be oversold.
+- **The server calculates, the client displays.** Order prices, net worth, profit and loss, and the daily snapshots are all computed on the server from its own market data; the frontend only sends what the user chose (coin and quantity).
+- **Gentle on the free CoinGecko tier.** Market data is cached for 30 seconds and chart data per coin and range for 1 to 10 minutes. If CoinGecko fails, the API keeps serving the last good data instead of erroring.
+- **Schema changes as migrations.** Every change, from the move to `Numeric` to the trade-history index, is an Alembic migration, applied automatically when the API starts.
+- **Fast first load.** Each page is its own JavaScript chunk, and the chart library is only downloaded on pages that draw a chart.
 
 ## Stack
 
-**Backend:** Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL  
-**Frontend:** React, Vite, Recharts, Tailwind CSS
+**Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic, PostgreSQL, pytest, Ruff, mypy
+**Frontend:** React 19, Vite, React Router, Tailwind CSS 4, Recharts, Vitest, Testing Library, ESLint
+**Tooling:** Docker Compose, GitHub Actions, Render, Neon
 
 ## Run locally
 
@@ -30,7 +67,7 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
    docker compose up -d --build --wait
    ```
 
-   Postgres is published on port 5433 so it doesn't clash with a local install. The API container applies database migrations on start. The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
+   Postgres is published on port 5433 so it doesn't clash with a local install. The API container applies the migrations on start and serves [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
 
    To run the API outside Docker instead, copy `.env.example` to `.env`, then:
 
@@ -42,8 +79,6 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
    uvicorn app.main:app --reload
    ```
 
-   The schema is managed with [Alembic](https://alembic.sqlalchemy.org/) migrations in `crypto-trading-backend/migrations/`. A database created before migrations were added already has the tables, so mark it as up to date once with `alembic stamp head`.
-
 2. In a separate terminal, copy `crypto-trading/.env.example` to `crypto-trading/.env.local` and start the frontend:
 
    ```bash
@@ -52,7 +87,7 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
    npm run dev
    ```
 
-   Vite normally serves the app at [localhost:5173](http://localhost:5173), an origin allowed by the backend.
+   Vite serves the app at [localhost:5173](http://localhost:5173), an origin the API allows by default.
 
 ## Checks
 
@@ -63,15 +98,12 @@ python scripts/check.py              # everything
 python scripts/check.py --backend    # or --frontend
 ```
 
-Backend tests need the Postgres container from step 1 and use their own `crypto_test_<hash>` database, one per checkout. GitHub Actions runs the same script on every push to `main` and on pull requests.
+Backend tests need the Postgres container from step 1. They use their own `crypto_test_<hash>` database, one per checkout, rebuilt from the migrations on every run. GitHub Actions runs the same script on every push to `main` and on every pull request.
 
-## API and project structure
+## Deployment
 
-The API exposes routes for authentication (`/auth`), market data (`/market`), simulated orders (`/orders`), portfolio and performance (`/portfolio`), and health (`/health`). See the interactive API documentation for request and response details.
+[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. Merging into `main` redeploys both services.
 
-- [`crypto-trading-backend/`](crypto-trading-backend/) — FastAPI application and database models
-- [`crypto-trading/`](crypto-trading/) — React frontend
+## API
 
-## Future work
-
-Improved pagination and filtering, and additional form validation remain future work.
+Routes are grouped under `/auth`, `/market`, `/orders`, `/portfolio` and `/health`. The interactive documentation at `/docs` lists every request and response.
