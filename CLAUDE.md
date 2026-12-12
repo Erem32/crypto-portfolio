@@ -18,9 +18,10 @@ Simulated crypto trading app. FastAPI + PostgreSQL backend in
 ## Commands
 
 Postgres runs in Docker on host port 5433 (5432 is reserved for a local
-install). Backend tests use a separate `crypto_test` database on that server,
-created automatically by `tests/conftest.py`, which rebuilds the schema from
-the migrations on every run.
+install). Backend tests use their own `crypto_test_<hash>` database on that
+server, one per checkout so separate worktrees never collide. It is created
+automatically by `tests/conftest.py`, which rebuilds the schema from the
+migrations on every run. Set `TEST_DATABASE_URL` to use a different one.
 
 ```sh
 # Start Postgres and the API (from crypto-trading-backend/)
