@@ -17,7 +17,7 @@ export function Th({ className, align = "left", children, ...props }) {
     <th
       scope="col"
       className={cn(
-        "h-9 border-b border-line px-3 text-2xs font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase first:pl-4 last:pr-4",
+        "h-9 border-b border-line px-2 sm:px-3 text-2xs font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase first:pl-4 last:pr-4",
         align === "right" ? "text-right" : "text-left",
         className
       )}
@@ -57,7 +57,7 @@ export function Td({ className, align = "left", children, ...props }) {
   return (
     <td
       className={cn(
-        "h-11 border-b border-line-soft px-3 whitespace-nowrap first:pl-4 last:pr-4",
+        "h-11 border-b border-line-soft px-2 sm:px-3 whitespace-nowrap first:pl-4 last:pr-4",
         align === "right" && "text-right",
         className
       )}
