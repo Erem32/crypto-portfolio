@@ -1,3 +1,4 @@
+import hashlib
 import os
 from collections.abc import Iterator
 from decimal import Decimal
@@ -9,12 +10,19 @@ from alembic.config import Config
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+def _default_test_database_url() -> str:
+    """One test database per checkout, so test runs in separate worktrees
+    can't drop each other's schema halfway through."""
+    checkout = hashlib.sha1(str(BACKEND_DIR).lower().encode()).hexdigest()[:8]
+    return f"postgresql+psycopg://app:app@localhost:5433/crypto_test_{checkout}"
+
+
 # The app reads its settings at import time, so they must be set before any
 # `app` import. Tests always use their own database, never the dev one.
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "postgresql+psycopg://app:app@localhost:5433/crypto_test",
-)
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL") or _default_test_database_url()
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["JWT_SECRET"] = "test-secret"
 os.environ["CORS_ORIGINS"] = "http://localhost:5173"
@@ -36,7 +44,7 @@ def _create_test_database() -> None:
 
 
 def alembic_config() -> Config:
-    config = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
     config.set_main_option("sqlalchemy.url", TEST_DATABASE_URL)
     return config
 
