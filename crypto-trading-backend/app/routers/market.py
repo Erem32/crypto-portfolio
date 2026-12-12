@@ -1,8 +1,9 @@
 import time
 from decimal import Decimal
+from typing import Literal
 
 import requests
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from .. import schemas
@@ -13,6 +14,13 @@ router = APIRouter(prefix="/market", tags=["market"])
 CACHE_TTL_SECONDS = 30
 _cached_data: list[schemas.MarketCoin] | None = None
 _cached_at: float | None = None
+
+# Price charts change slowly except for the 1-day view, and the free
+# CoinGecko API is rate limited, so each (coin, range) is cached separately.
+ChartRange = Literal["1d", "7d", "30d", "1y"]
+CHART_DAYS: dict[str, str] = {"1d": "1", "7d": "7", "30d": "30", "1y": "365"}
+CHART_TTL_SECONDS: dict[str, int] = {"1d": 60, "7d": 600, "30d": 600, "1y": 600}
+_chart_cache: dict[tuple[str, str], tuple[float, list[schemas.ChartPoint]]] = {}
 
 
 SUPPORTED_COINS = [
@@ -175,3 +183,54 @@ def get_market_coin(symbol: str):
         if coin.symbol == wanted:
             return coin
     raise HTTPException(status_code=404, detail="Coin missing from market data")
+
+
+def fetch_chart_from_coingecko(coin_id: str, days: str) -> list[schemas.ChartPoint]:
+    url = f"https://api.coingecko.com/api/v3/coins/{coin_id}/market_chart"
+
+    try:
+        resp = requests.get(
+            url,
+            params={"vs_currency": "usd", "days": days},
+            timeout=10,
+        )
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=502, detail="Failed to fetch chart data"
+        ) from exc
+
+    raw = resp.json(parse_float=Decimal)
+    return [
+        schemas.ChartPoint(t=int(timestamp), price=Decimal(price))
+        for timestamp, price in raw.get("prices", [])
+    ]
+
+
+def get_chart_data(coin_id: str, chart_range: ChartRange) -> list[schemas.ChartPoint]:
+    """Cached chart points, with the last good data served if CoinGecko fails."""
+    key = (coin_id, chart_range)
+    now = time.time()
+    cached = _chart_cache.get(key)
+
+    if cached is not None and now - cached[0] < CHART_TTL_SECONDS[chart_range]:
+        return cached[1]
+
+    try:
+        points = fetch_chart_from_coingecko(coin_id, CHART_DAYS[chart_range])
+    except HTTPException:
+        if cached is None:
+            raise
+        # Keep serving the old points, and wait a full TTL before retrying.
+        _chart_cache[key] = (now, cached[1])
+        return cached[1]
+
+    _chart_cache[key] = (now, points)
+    return points
+
+
+@router.get("/{symbol}/chart", response_model=list[schemas.ChartPoint])
+def get_market_chart(symbol: str, chart_range: ChartRange = Query("7d", alias="range")):
+    """Price history in USD for one coin, for the detail page chart."""
+    coin_id = _supported_coin(symbol)["id"]
+    return get_chart_data(coin_id, chart_range)

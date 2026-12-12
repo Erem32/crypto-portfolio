@@ -76,6 +76,11 @@ class MarketCoin(BaseModel):
     athUSD: Amount | None = None
 
 
+class ChartPoint(BaseModel):
+    t: int  # Unix time in milliseconds
+    price: Amount
+
+
 class TransactionCreate(BaseModel):
     symbol: str
     quantity: OrderQuantity
