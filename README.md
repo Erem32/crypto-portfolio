@@ -63,7 +63,7 @@ python scripts/check.py              # everything
 python scripts/check.py --backend    # or --frontend
 ```
 
-Backend tests need the Postgres container from step 1 and use their own `crypto_test` database. GitHub Actions runs the same script on every push to `main` and on pull requests.
+Backend tests need the Postgres container from step 1 and use their own `crypto_test_<hash>` database, one per checkout. GitHub Actions runs the same script on every push to `main` and on pull requests.
 
 ## API and project structure
 
