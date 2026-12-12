@@ -6,36 +6,25 @@ const STORAGE_KEY = "crypto_sim_settings_v1";
 
 const defaultSettings = {
   hideSmallPositions: false,
-
   showPortfolioSummary: true,
 };
 
-function safeParse(json) {
+/** Saved preferences merged over the defaults; defaults if nothing valid is stored. */
+function loadSettings() {
   try {
-    return JSON.parse(json);
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (parsed && typeof parsed === "object") return { ...defaultSettings, ...parsed };
   } catch {
-    return null;
+    // unreadable or malformed storage: fall back to the defaults
   }
+  return defaultSettings;
 }
 
 export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState(defaultSettings);
+  // Read storage once, before the first render. Loading it in an effect let the
+  // save effect below write the defaults first, which reset the preferences on reload.
+  const [settings, setSettings] = useState(loadSettings);
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-
-    const parsed = safeParse(raw);
-    if (!parsed || typeof parsed !== "object") return;
-
-    setSettings((prev) => ({
-      ...prev,
-      ...parsed,
-    }));
-  }, []);
-
-  // Persist to localStorage on change
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
