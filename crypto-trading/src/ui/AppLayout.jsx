@@ -1,18 +1,18 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import BottomNav from "./BottomNav";
-import Header from "./Header";
-import Sidebar from "./Sidebar";
+import TopNav from "./TopNav";
+import { titleForPath } from "./navItems";
 
 function AppLayout() {
+  const { pathname } = useLocation();
+  const title = titleForPath(pathname);
   return (
-    <div className="min-h-dvh lg:pl-60">
-      <Sidebar />
-      <div className="flex min-h-dvh flex-col">
-        <Header />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
-          <Outlet />
-        </main>
-      </div>
+    <div className="flex min-h-dvh flex-col">
+      <TopNav />
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-24 sm:px-5 lg:pb-10">
+        {title && <h1 className="mb-4 text-lg font-semibold text-fg">{title}</h1>}
+        <Outlet />
+      </main>
       <BottomNav />
     </div>
   );
