@@ -12,6 +12,20 @@ def test_health_returns_ok(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_cors_allows_the_dev_frontend(client: TestClient) -> None:
+    origin = "http://localhost:5173"
+
+    response = client.get("/health", headers={"Origin": origin})
+
+    assert response.headers["access-control-allow-origin"] == origin
+
+
+def test_cors_rejects_an_unknown_origin(client: TestClient) -> None:
+    response = client.get("/health", headers={"Origin": "https://evil.example"})
+
+    assert "access-control-allow-origin" not in response.headers
+
+
 def test_ready_reports_database_ok(client: TestClient) -> None:
     response = client.get("/health/ready")
 
