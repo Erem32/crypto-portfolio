@@ -11,8 +11,8 @@ import { ButtonLink } from "../ui/Button";
 import { Card, CardHeader } from "../ui/Card";
 import Change from "../ui/Change";
 import ErrorBanner from "../ui/ErrorBanner";
+import { Kpi, KpiStrip } from "../ui/KpiStrip";
 import Skeleton from "../ui/Skeleton";
-import Stat from "../ui/Stat";
 
 const SMALL_POSITION_USD = 10;
 
@@ -47,33 +47,35 @@ function Portfolio() {
       : null;
 
   return (
-    <div className="space-y-4 lg:space-y-6">
+    <div className="space-y-4">
       {error && <ErrorBanner message={error.message} onRetry={reload} />}
       {sellError && <ErrorBanner message={sellError} />}
 
       {loading || !summary ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-[106px] rounded-xl" />
-          ))}
-        </div>
+        <Skeleton className="h-[86px] rounded-xl" />
       ) : (
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          <Stat label="Holdings value" value={formatUSD(summary.holdings_value_usd)} />
-          <Stat label="Cost basis" value={formatUSD(summary.cost_basis_usd)} />
-          <Stat
+        <KpiStrip>
+          <Kpi label="Holdings value" value={formatUSD(summary.holdings_value_usd)}>
+            {holdings.length} {holdings.length === 1 ? "position" : "positions"}
+          </Kpi>
+          <Kpi label="Cost basis" value={formatUSD(summary.cost_basis_usd)}>
+            What you paid for them
+          </Kpi>
+          <Kpi
             label="Unrealised P&L"
             tone={toneOf(summary.unrealized_pnl_usd)}
             value={formatSignedUSD(summary.unrealized_pnl_usd)}
-            sub={<Change value={summary.unrealized_pnl_pct} />}
-          />
-          <Stat
+          >
+            <Change value={summary.unrealized_pnl_pct} className="text-2xs" />
+          </Kpi>
+          <Kpi
             label="24h change"
             tone={toneOf(summary.change_24h_usd)}
             value={formatSignedUSD(summary.change_24h_usd)}
-            sub={<Change value={summary.change_24h_pct} />}
-          />
-        </dl>
+          >
+            <Change value={summary.change_24h_pct} className="text-2xs" />
+          </Kpi>
+        </KpiStrip>
       )}
 
       <Card>
@@ -85,7 +87,7 @@ function Portfolio() {
               : "Valued at live market prices"
           }
         />
-        <div className="mt-3">
+        <div>
           {loading ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 3 }, (_, i) => (
