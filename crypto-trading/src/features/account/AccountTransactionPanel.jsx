@@ -1,29 +1,26 @@
 import { History } from "lucide-react";
 import { formatDateTime, formatPrice, formatQty, formatUSD } from "../../lib/format";
-import { cn } from "../../lib/cn";
 import { ButtonLink } from "../../ui/Button";
 import { Card, CardHeader } from "../../ui/Card";
+import SideBadge from "../../ui/SideBadge";
 import Skeleton from "../../ui/Skeleton";
 import { Table, Td, Th, Tr } from "../../ui/Table";
-
-function SideBadge({ side }) {
-  return (
-    <span
-      className={cn(
-        "rounded px-1.5 py-0.5 text-[11px] font-semibold",
-        side === "BUY" ? "bg-gain-soft text-gain" : "bg-loss-soft text-loss"
-      )}
-    >
-      {side}
-    </span>
-  );
-}
 
 function AccountTransactionPanel({ transactions, loading, error }) {
   return (
     <Card>
-      <CardHeader title="Recent transactions" description="Your latest buy and sell orders" />
-      <div className="mt-3">
+      <CardHeader
+        title="Recent transactions"
+        description="Your latest buy and sell orders"
+        action={
+          transactions.length > 0 && (
+            <ButtonLink to="/history" size="xs" variant="ghost">
+              View all
+            </ButtonLink>
+          )
+        }
+      />
+      <div>
         {loading ? (
           <div className="space-y-2 p-4">
             {Array.from({ length: 3 }, (_, i) => (
