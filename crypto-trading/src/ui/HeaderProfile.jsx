@@ -58,9 +58,10 @@ function HeaderProfile() {
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-3 rounded-lg py-1.5 pr-2 pl-1.5 transition-colors hover:bg-surface-2"
+        aria-label="Account menu"
+        className="flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 transition-colors hover:bg-surface-2"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-accent/80 to-[#9b5cff]/80 text-xs font-semibold text-white">
+        <span className="grid size-7 place-items-center rounded-full border border-line-strong bg-surface-3 text-2xs font-semibold text-fg">
           {initialsOf(user.email)}
         </span>
         <span className="hidden flex-col items-start sm:flex">
@@ -77,7 +78,7 @@ function HeaderProfile() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-12 z-40 w-64 animate-pop-in overflow-hidden rounded-xl border border-line-strong bg-surface-2 shadow-2xl shadow-black/50"
+          className="absolute right-0 top-10 z-40 w-64 animate-pop-in overflow-hidden rounded-xl border border-line-strong bg-surface-2 shadow-2xl shadow-black/50"
         >
           <div className="border-b border-line px-4 py-3">
             <p className="text-xs text-fg-subtle">Signed in as</p>
