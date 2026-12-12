@@ -97,6 +97,15 @@ class TransactionOut(BaseModel):
     created_at: datetime
 
 
+class TransactionPage(BaseModel):
+    """One page of a user's trade history, plus the total for the filters."""
+
+    items: list[TransactionOut]
+    total: int
+    page: int
+    page_size: int
+
+
 class PasswordChange(BaseModel):
     current_password: str = Field(..., min_length=8)
     new_password: str = Field(..., min_length=8)
