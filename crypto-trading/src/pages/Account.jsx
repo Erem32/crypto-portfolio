@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import AccountPerformanceStats from "../features/account/AccountPerformanceStats";
 import AccountSecurityForm from "../features/account/AccountSecurityForm";
 import AccountTransactionPanel from "../features/account/AccountTransactionPanel";
+import PreferencesPanel from "../features/account/PreferencesPanel";
 import { formatUSD } from "../lib/format";
 import { initialsOf } from "../lib/initials";
 import { Button, ButtonLink } from "../ui/Button";
@@ -32,10 +33,10 @@ function Account() {
   }
 
   return (
-    <div className="space-y-4 lg:space-y-6">
+    <div className="space-y-4">
       <AccountPerformanceStats transactions={tx.items} />
 
-      <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
+      <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader title="Profile" />
           <div className="flex items-center gap-4 p-4 sm:p-5">
@@ -82,11 +83,15 @@ function Account() {
         </div>
       </div>
 
-      <AccountTransactionPanel
-        transactions={tx.items}
-        loading={tx.loading}
-        error={tx.error}
-      />
+      <div className="grid items-start gap-4 lg:grid-cols-5">
+        <AccountTransactionPanel
+          className="lg:col-span-3"
+          transactions={tx.items}
+          loading={tx.loading}
+          error={tx.error}
+        />
+        <PreferencesPanel className="lg:col-span-2" />
+      </div>
     </div>
   );
 }

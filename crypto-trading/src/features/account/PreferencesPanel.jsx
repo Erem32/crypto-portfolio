@@ -1,7 +1,7 @@
-import { useSettings } from "../../context/SettingsContext";
-import { Button } from "../ui/Button";
-import { Card, CardHeader } from "../ui/Card";
-import Switch from "../ui/Switch";
+import { useSettings } from "../../../context/SettingsContext";
+import { Button } from "../../ui/Button";
+import { Card, CardHeader } from "../../ui/Card";
+import Switch from "../../ui/Switch";
 
 const OPTIONS = [
   {
@@ -16,44 +16,43 @@ const OPTIONS = [
   },
 ];
 
-function Settings() {
+/** Display preferences, stored in this browser by SettingsContext. */
+function PreferencesPanel({ className }) {
   const settings = useSettings();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Card>
-        <CardHeader
-          title="Preferences"
-          description="Saved in this browser only."
-        />
-        <ul className="mt-2 divide-y divide-line">
-          {OPTIONS.map(({ key, title, description }) => (
-            <li key={key} className="flex items-center justify-between gap-6 px-4 py-4 sm:px-5">
-              <div>
-                <p id={`${key}-label`} className="text-sm font-medium text-fg">
-                  {title}
-                </p>
-                <p id={`${key}-description`} className="mt-0.5 text-xs text-fg-muted">
-                  {description}
-                </p>
-              </div>
-              <Switch
-                checked={settings[key]}
-                onChange={(value) => settings.updateSetting(key, value)}
-                labelledBy={`${key}-label`}
-                describedBy={`${key}-description`}
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="flex justify-end border-t border-line p-4 sm:px-5">
-          <Button variant="ghost" size="sm" onClick={settings.resetSettings}>
-            Reset to defaults
+    <Card className={className}>
+      <CardHeader
+        title="Preferences"
+        description="Saved in this browser only."
+        action={
+          <Button variant="ghost" size="xs" onClick={settings.resetSettings}>
+            Reset
           </Button>
-        </div>
-      </Card>
-    </div>
+        }
+      />
+      <ul className="divide-y divide-line-soft">
+        {OPTIONS.map(({ key, title, description }) => (
+          <li key={key} className="flex items-center justify-between gap-6 px-4 py-3.5 sm:px-5">
+            <div>
+              <p id={`${key}-label`} className="text-[13px] font-medium text-fg">
+                {title}
+              </p>
+              <p id={`${key}-description`} className="mt-0.5 text-xs text-fg-muted">
+                {description}
+              </p>
+            </div>
+            <Switch
+              checked={settings[key]}
+              onChange={(value) => settings.updateSetting(key, value)}
+              labelledBy={`${key}-label`}
+              describedBy={`${key}-description`}
+            />
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
-export default Settings;
+export default PreferencesPanel;
