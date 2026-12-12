@@ -166,3 +166,40 @@ def test_history_never_shows_other_users_trades(
 def test_history_requires_login(client: TestClient) -> None:
     # FastAPI's bearer-token check answers 403 when no token is sent.
     assert client.get("/orders/history").status_code == 403
+
+
+def test_csv_export_has_every_matching_trade(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    owner = user_id()
+    for day in range(1, 26):
+        add_trade(owner, "BTC", "BUY", at(day), quantity="0.5", price="40000")
+    add_trade(owner, "ETH", "SELL", at(26))
+
+    response = client.get(
+        "/orders/history.csv", params={"symbol": "BTC"}, headers=auth_headers
+    )
+    lines = response.text.strip().splitlines()
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "attachment" in response.headers["content-disposition"]
+    assert lines[0] == "date,symbol,side,quantity,price_usd,total_value_usd"
+    # All 25 BTC trades, not one page of 20, newest first.
+    assert len(lines) == 26
+    assert lines[1].startswith("2026-12-25")
+    assert lines[1].endswith(",BTC,BUY,0.5000000000,40000.0000000000,20000.00")
+
+
+def test_csv_export_never_includes_other_users_trades(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    other = {"email": "other@example.com", "password": "password123"}
+    client.post("/auth/register", json=other)
+    add_trade(user_id("other@example.com"), "BTC", "BUY", at(1))
+
+    response = client.get("/orders/history.csv", headers=auth_headers)
+
+    assert response.text.strip().splitlines() == [
+        "date,symbol,side,quantity,price_usd,total_value_usd"
+    ]

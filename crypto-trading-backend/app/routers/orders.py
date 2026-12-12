@@ -1,7 +1,11 @@
+import csv
 import datetime as dt
+import io
+from collections.abc import Iterator
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
@@ -123,4 +127,41 @@ def list_transactions(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+CSV_COLUMNS = ["date", "symbol", "side", "quantity", "price_usd", "total_value_usd"]
+
+
+@router.get("/history.csv")
+def export_transactions(
+    filters: HistoryFilters = Depends(),
+    db: Session = Depends(get_db),
+    current_user: models.Users = Depends(get_current_user),
+) -> StreamingResponse:
+    """Every trade matching the filters (not one page) as a CSV download."""
+    query = filters.apply(select(models.Transaction), current_user.id).order_by(
+        *NEWEST_FIRST
+    )
+    # Read the rows now: the session closes before the response is streamed.
+    trades = db.scalars(query).all()
+
+    def rows() -> Iterator[str]:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(CSV_COLUMNS)
+        for t in trades:
+            created = t.created_at.isoformat() if t.created_at else ""
+            writer.writerow(
+                [created, t.symbol, t.side, t.quantity, t.price_usd, t.total_value_usd]
+            )
+            yield buffer.getvalue()
+            buffer.seek(0)
+            buffer.truncate()
+        yield buffer.getvalue()
+
+    return StreamingResponse(
+        rows(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="trades.csv"'},
     )
