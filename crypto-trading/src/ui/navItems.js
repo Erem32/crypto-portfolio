@@ -2,7 +2,6 @@ import {
   History,
   LayoutDashboard,
   LineChart,
-  Settings,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -13,7 +12,6 @@ export const NAV_ITEMS = [
   { to: "/portfolio", label: "Portfolio", icon: Wallet },
   { to: "/history", label: "History", icon: History },
   { to: "/account", label: "Account", icon: UserRound },
-  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 /** The page title for a top-level page; detail pages render their own. */

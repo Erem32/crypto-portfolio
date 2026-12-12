@@ -6,9 +6,9 @@ import SideBadge from "../../ui/SideBadge";
 import Skeleton from "../../ui/Skeleton";
 import { Table, Td, Th, Tr } from "../../ui/Table";
 
-function AccountTransactionPanel({ transactions, loading, error }) {
+function AccountTransactionPanel({ transactions, loading, error, className }) {
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader
         title="Recent transactions"
         description="Your latest buy and sell orders"

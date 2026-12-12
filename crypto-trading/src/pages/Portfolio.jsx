@@ -105,14 +105,14 @@ function Portfolio() {
               <p className="mt-1 text-xs text-fg-muted">
                 {holdings.length === 0
                   ? "Buy your first coin on the market page."
-                  : "You can show them again in Settings."}
+                  : "You can show them again under Preferences on the Account page."}
               </p>
               <ButtonLink
-                to={holdings.length === 0 ? "/market" : "/settings"}
+                to={holdings.length === 0 ? "/market" : "/account"}
                 size="sm"
                 className="mt-4"
               >
-                {holdings.length === 0 ? "Go to market" : "Open settings"}
+                {holdings.length === 0 ? "Go to market" : "Open preferences"}
               </ButtonLink>
             </div>
           ) : (
