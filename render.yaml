@@ -1,4 +1,4 @@
-# Render Blueprint for the API. Secrets are entered in the Render dashboard,
+# Render Blueprint for the API and the frontend. Secrets are entered in the Render dashboard,
 # never committed. See https://render.com/docs/blueprint-spec
 services:
   - type: web
@@ -19,3 +19,25 @@ services:
       # Comma-separated frontend URLs allowed to call the API, no trailing slash.
       - key: CORS_ORIGINS
         sync: false
+
+  - type: web
+    name: crypto-portfolio-web
+    runtime: static
+    rootDir: crypto-trading
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # Only rebuild when the frontend changes.
+    buildFilter:
+      paths:
+        - crypto-trading/**
+    # Single-page app: every path serves index.html and React Router takes over.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Public URL of the API service above, no trailing slash. Read at build time.
+      - key: VITE_API_URL
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
