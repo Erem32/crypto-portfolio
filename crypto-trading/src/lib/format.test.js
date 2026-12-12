@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   formatChange24h,
+  formatDateTime,
   formatPct,
   formatPrice,
   formatQty,
+  formatShortDate,
   formatSignedUSD,
   formatUSD,
   toneOf,
@@ -83,5 +85,32 @@ describe("toneOf", () => {
     expect(toneOf(-1)).toBe("loss");
     expect(toneOf(0)).toBe("flat");
     expect(toneOf(NaN)).toBe("flat");
+  });
+});
+
+// Dates are built in local time so the expected strings hold in any time zone.
+// Newer ICU versions put a narrow no-break space before AM/PM.
+const plainSpaces = (text) => text.replace(/\s/g, " ");
+
+describe("formatShortDate", () => {
+  it("formats a ms timestamp with English month names", () => {
+    expect(formatShortDate(new Date(2026, 11, 6).getTime())).toBe("Dec 6");
+  });
+
+  it("accepts an ISO string", () => {
+    expect(formatShortDate("2026-03-15T10:00:00")).toBe("Mar 15");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("formats a ms timestamp as month, day and 12-hour time", () => {
+    const ms = new Date(2026, 11, 12, 16, 43).getTime();
+    expect(plainSpaces(formatDateTime(ms))).toBe("Dec 12, 4:43 PM");
+  });
+
+  it("accepts an ISO string", () => {
+    expect(plainSpaces(formatDateTime("2026-01-05T09:07:00"))).toBe(
+      "Jan 5, 9:07 AM"
+    );
   });
 });

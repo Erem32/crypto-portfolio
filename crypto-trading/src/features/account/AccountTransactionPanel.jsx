@@ -1,18 +1,10 @@
 import { History } from "lucide-react";
-import { formatPrice, formatQty, formatUSD } from "../../lib/format";
+import { formatDateTime, formatPrice, formatQty, formatUSD } from "../../lib/format";
 import { cn } from "../../lib/cn";
 import { ButtonLink } from "../../ui/Button";
 import { Card, CardHeader } from "../../ui/Card";
 import Skeleton from "../../ui/Skeleton";
 import { Table, Td, Th, Tr } from "../../ui/Table";
-
-const formatWhen = (iso) =>
-  new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 function SideBadge({ side }) {
   return (
@@ -78,7 +70,7 @@ function AccountTransactionPanel({ transactions, loading, error }) {
                     {formatUSD(tx.total_value_usd)}
                   </Td>
                   <Td align="right" className="num hidden text-xs text-fg-subtle md:table-cell">
-                    {formatWhen(tx.created_at)}
+                    {formatDateTime(tx.created_at)}
                   </Td>
                 </Tr>
               ))}
