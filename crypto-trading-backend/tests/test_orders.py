@@ -97,7 +97,7 @@ def test_history_lists_trades_newest_first(
         "/orders/sell", json={"symbol": "ETH", "quantity": "1"}, headers=auth_headers
     )
 
-    rows = client.get("/orders/history", headers=auth_headers).json()
+    rows = client.get("/orders/history", headers=auth_headers).json()["items"]
 
     assert [row["side"] for row in rows] == ["SELL", "BUY"]
 

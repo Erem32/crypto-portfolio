@@ -1,21 +1,35 @@
 import { apiFetch } from "./apiClient";
 
-export async function getRecentTransactions(limit = 10) {
-  const res = await apiFetch(`/orders/history?limit=${limit}`);
-
-  if (!res.ok) {
-    let message = "Failed to load transactions";
-
-    try {
-      const data = await res.json();
-      if (data?.detail) message = data.detail;
-    } catch {
-      //
-    }
-
-    throw new Error(message);
+async function errorMessage(res, fallback) {
+  try {
+    const data = await res.json();
+    if (typeof data?.detail === "string") return data.detail;
+  } catch {
+    // The body was not JSON; keep the fallback message.
   }
+  return fallback;
+}
 
-  const data = await res.json();
-  return data;
+/** Query string for the history filters; empty values are left out. */
+export function historyQuery({ page, pageSize, symbol, side, dateFrom, dateTo } = {}) {
+  const params = new URLSearchParams();
+  if (page) params.set("page", page);
+  if (pageSize) params.set("page_size", pageSize);
+  if (symbol) params.set("symbol", symbol);
+  if (side) params.set("side", side);
+  if (dateFrom) params.set("date_from", dateFrom);
+  if (dateTo) params.set("date_to", dateTo);
+  return params.toString();
+}
+
+/** One page of trade history: { items, total, page, page_size }. */
+export async function getTransactions(filters = {}) {
+  const res = await apiFetch(`/orders/history?${historyQuery(filters)}`);
+  if (!res.ok) throw new Error(await errorMessage(res, "Failed to load transactions"));
+  return res.json();
+}
+
+export async function getRecentTransactions(limit = 10) {
+  const { items } = await getTransactions({ page: 1, pageSize: limit });
+  return items;
 }
