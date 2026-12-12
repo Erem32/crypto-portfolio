@@ -30,11 +30,11 @@ function HoldingsTable({ holdings, onSell }) {
         {holdings.map((h) => (
           <Tr key={h.symbol}>
             <Td>
-              <div className="flex items-center gap-3">
-                <CoinIcon src={h.logo} symbol={h.symbol} />
+              <div className="flex items-center gap-2.5">
+                <CoinIcon src={h.logo} symbol={h.symbol} className="size-6 max-sm:hidden" />
                 <div className="min-w-0">
                   <Link to={`/market/${h.symbol}`} className="font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{h.symbol}</Link>
-                  <p className="truncate text-xs text-fg-subtle">
+                  <p className="max-w-[5.5rem] truncate text-2xs text-fg-subtle sm:max-w-[8rem]">
                     <span className="md:hidden num">{formatQty(h.quantity)}</span>
                     <span className="hidden md:inline">{h.name}</span>
                   </p>
@@ -57,7 +57,7 @@ function HoldingsTable({ holdings, onSell }) {
               <p className={`num ${PNL_TONE[toneOf(h.unrealized_pnl_usd)]}`}>
                 {formatSignedUSD(h.unrealized_pnl_usd)}
               </p>
-              <Change value={h.unrealized_pnl_pct} className="text-xs" />
+              <Change value={h.unrealized_pnl_pct} className="text-2xs" />
             </Td>
             <Td align="right" className="hidden xl:table-cell">
               <Change value={h.change24hPct} />
@@ -66,7 +66,7 @@ function HoldingsTable({ holdings, onSell }) {
               <Sparkline data={h.sparkline} />
             </Td>
             <Td align="right">
-              <Button variant="secondary" size="sm" onClick={() => onSell(h)}>
+              <Button variant="secondary" size="xs" onClick={() => onSell(h)}>
                 Sell
               </Button>
             </Td>

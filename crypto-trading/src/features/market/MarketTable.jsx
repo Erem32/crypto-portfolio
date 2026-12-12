@@ -61,11 +61,11 @@ function MarketTable({ coins, sort, onSort, onBuy }) {
           <Tr key={coin.symbol}>
             <Td className="num hidden text-fg-subtle sm:table-cell">{coin.rank}</Td>
             <Td>
-              <div className="flex items-center gap-3">
-                <CoinIcon src={coin.logoUrl} symbol={coin.symbol} />
+              <div className="flex items-center gap-2.5">
+                <CoinIcon src={coin.logoUrl} symbol={coin.symbol} className="size-6" />
                 <div className="min-w-0">
                   <Link to={`/market/${coin.symbol}`} className="font-medium text-fg hover:text-accent-strong hover:underline underline-offset-2">{coin.symbol}</Link>
-                  <p className="hidden max-w-[9rem] truncate text-xs text-fg-subtle sm:block">{coin.name}</p>
+                  <p className="hidden max-w-[9rem] truncate text-2xs text-fg-subtle sm:block">{coin.name}</p>
                 </div>
               </div>
             </Td>
@@ -82,7 +82,7 @@ function MarketTable({ coins, sort, onSort, onBuy }) {
               <Sparkline data={coin.sparkline} width={112} />
             </Td>
             <Td align="right">
-              <Button size="sm" variant="secondary" onClick={() => onBuy(coin)}>
+              <Button size="xs" variant="secondary" onClick={() => onBuy(coin)}>
                 Buy
               </Button>
             </Td>
