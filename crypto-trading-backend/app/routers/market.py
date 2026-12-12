@@ -156,3 +156,22 @@ def get_market_coins(db: Session = Depends(get_db)):
     symbols, so every holding in the portfolio has a matching market entry.
     """
     return get_market_data()
+
+
+def _supported_coin(symbol: str) -> dict[str, str]:
+    """Look up a coin we support by symbol, ignoring case, or raise 404."""
+    wanted = symbol.strip().upper()
+    for coin in SUPPORTED_COINS:
+        if coin["symbol"] == wanted:
+            return coin
+    raise HTTPException(status_code=404, detail="Unsupported coin symbol")
+
+
+@router.get("/{symbol}", response_model=schemas.MarketCoin)
+def get_market_coin(symbol: str):
+    """One coin from the cached market data, for the coin detail page."""
+    wanted = _supported_coin(symbol)["symbol"]
+    for coin in get_market_data():
+        if coin.symbol == wanted:
+            return coin
+    raise HTTPException(status_code=404, detail="Coin missing from market data")

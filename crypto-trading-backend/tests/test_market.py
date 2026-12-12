@@ -90,3 +90,22 @@ def test_fetch_raises_502_when_coingecko_fails(
         real_fetch_from_coingecko()
 
     assert exc_info.value.status_code == 502
+
+
+def test_single_coin_returns_market_entry(client: TestClient) -> None:
+    response = client.get("/market/ETH")
+
+    assert response.status_code == 200
+    assert response.json()["symbol"] == "ETH"
+    assert response.json()["priceUSD"] == 3000
+
+
+def test_single_coin_ignores_symbol_case(client: TestClient) -> None:
+    response = client.get("/market/btc")
+
+    assert response.status_code == 200
+    assert response.json()["symbol"] == "BTC"
+
+
+def test_single_coin_unknown_symbol_is_404(client: TestClient) -> None:
+    assert client.get("/market/NOPE").status_code == 404
