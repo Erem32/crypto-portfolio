@@ -66,6 +66,14 @@ class MarketCoin(BaseModel):
     change24hPct: Amount
     sparkline: list[float] | None = None
     logoUrl: str | None = None
+    # Extra stats for the coin detail page. CoinGecko leaves some of them
+    # null for some coins, so they are all optional.
+    marketCapUSD: Amount | None = None
+    volume24hUSD: Amount | None = None
+    high24hUSD: Amount | None = None
+    low24hUSD: Amount | None = None
+    circulatingSupply: Amount | None = None
+    athUSD: Amount | None = None
 
 
 class TransactionCreate(BaseModel):

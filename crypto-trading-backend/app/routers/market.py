@@ -34,6 +34,13 @@ SUPPORTED_COINS = [
 ]
 
 
+def _optional_decimal(value: object) -> Decimal | None:
+    """CoinGecko sends whole numbers as ints and missing stats as null."""
+    if value is None:
+        return None
+    return Decimal(str(value))
+
+
 def fetch_from_coingecko() -> list[schemas.MarketCoin]:
 
     BASE_URL = "https://api.coingecko.com/api/v3/coins/markets"
@@ -95,6 +102,12 @@ def fetch_from_coingecko() -> list[schemas.MarketCoin]:
                 change24hPct=Decimal(change_24h),
                 sparkline=sparkline_data,
                 logoUrl=logo_url,
+                marketCapUSD=_optional_decimal(item.get("market_cap")),
+                volume24hUSD=_optional_decimal(item.get("total_volume")),
+                high24hUSD=_optional_decimal(item.get("high_24h")),
+                low24hUSD=_optional_decimal(item.get("low_24h")),
+                circulatingSupply=_optional_decimal(item.get("circulating_supply")),
+                athUSD=_optional_decimal(item.get("ath")),
             )
         )
 
