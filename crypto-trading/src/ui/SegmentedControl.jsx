@@ -6,7 +6,7 @@ function SegmentedControl({ options, value, onChange, label }) {
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-lg border border-line bg-canvas p-0.5"
+      className="inline-flex gap-0.5 rounded-lg border border-line bg-canvas p-0.5"
     >
       {options.map((option) => {
         const selected = option === value;
@@ -18,10 +18,8 @@ function SegmentedControl({ options, value, onChange, label }) {
             aria-checked={selected}
             onClick={() => onChange(option)}
             className={cn(
-              "h-7 rounded-md px-2.5 text-xs font-medium transition-colors",
-              selected
-                ? "bg-surface-3 text-fg shadow-[0_0_0_1px_var(--color-line-strong)_inset]"
-                : "text-fg-subtle hover:text-fg-muted"
+              "h-6 rounded-md px-2.5 text-2xs font-medium transition-colors",
+              selected ? "bg-surface-3 text-fg" : "text-fg-subtle hover:text-fg-muted"
             )}
           >
             {option}

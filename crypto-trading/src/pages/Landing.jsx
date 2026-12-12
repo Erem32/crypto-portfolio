@@ -10,7 +10,7 @@ import { useMarket } from "../../api/useMarket";
 import { useAuth } from "../../context/AuthContext";
 import DemoButton from "../features/auth/DemoButton";
 import MarketPreview from "../features/landing/MarketPreview";
-import PriceTicker from "../features/landing/PriceTicker";
+import PriceTicker from "../ui/PriceTicker";
 import Backdrop from "../ui/Backdrop";
 import GithubIcon from "../ui/GithubIcon";
 import { ButtonLink } from "../ui/Button";
