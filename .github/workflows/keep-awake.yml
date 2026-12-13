@@ -1,10 +1,13 @@
-# Pings the live API so Render's free instance doesn't fall asleep, and fails
-# (GitHub emails the repo owner) when the API stays unreachable.
+# Pings the live API during weekday working hours so Render's free instance is
+# awake when people are likely to open the demo, and fails (GitHub emails the
+# repo owner) when the API stays unreachable. Keeping it awake around the clock
+# would use almost all of the workspace's 750 free instance hours a month.
 name: Keep API awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Every 10 minutes, Monday to Friday, 06:00-20:59 UTC.
+    - cron: "*/10 6-20 * * 1-5"
   workflow_dispatch:
 
 jobs:
