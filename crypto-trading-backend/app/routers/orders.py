@@ -151,7 +151,7 @@ def export_transactions(
         writer = csv.writer(buffer)
         writer.writerow(CSV_COLUMNS)
         for t in trades:
-            created = t.created_at.isoformat() if t.created_at else ""
+            created = schemas.to_utc(t.created_at).isoformat() if t.created_at else ""
             writer.writerow(
                 [created, t.symbol, t.side, t.quantity, t.price_usd, t.total_value_usd]
             )
