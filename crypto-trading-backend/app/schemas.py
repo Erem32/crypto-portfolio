@@ -1,14 +1,29 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, PlainSerializer
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    PlainSerializer,
+)
 
 # Amounts are exact Decimals inside the API. In JSON they are sent as plain
 # numbers, which is what the frontend expects for display.
 Amount = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
 # What a client may send as a trade quantity: positive, at most 10 decimals.
 OrderQuantity = Annotated[Decimal, Field(gt=0, max_digits=28, decimal_places=10)]
+
+
+def to_utc(moment: datetime) -> datetime:
+    """Postgres returns timestamps in the session's time zone; the API sends UTC."""
+    return moment.astimezone(UTC)
+
+
+UtcDatetime = Annotated[datetime, AfterValidator(to_utc)]
 
 
 class UserCreate(BaseModel):
@@ -94,7 +109,7 @@ class TransactionOut(BaseModel):
     quantity: Amount
     price_usd: Amount
     total_value_usd: Amount
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class TransactionPage(BaseModel):
