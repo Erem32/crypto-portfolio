@@ -16,9 +16,6 @@ crypto-trading-backend/*.sqlite3
 .idea/
 .vscode/
 
-# local claude code settings
-.claude/settings.local.json
-
 # environment files (examples are committed)
 .env
 .env.*
