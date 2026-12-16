@@ -1,12 +1,15 @@
 import datetime as dt
+from collections.abc import Iterator
 from decimal import Decimal
+from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from app import models
-from app.db import SessionLocal
+from app.db import SessionLocal, engine
 
 
 def user_id(email: str = "trader@example.com") -> int:
@@ -203,3 +206,31 @@ def test_csv_export_never_includes_other_users_trades(
     assert response.text.strip().splitlines() == [
         "date,symbol,side,quantity,price_usd,total_value_usd"
     ]
+
+
+@pytest.fixture
+def non_utc_database_session() -> Iterator[None]:
+    """Give every database connection a session time zone other than UTC."""
+
+    def set_time_zone(dbapi_connection: Any, *_: Any) -> None:
+        with dbapi_connection.cursor() as cursor:
+            cursor.execute("SET TIME ZONE 'Europe/Warsaw'")
+
+    event.listen(engine, "checkout", set_time_zone)
+    yield
+    event.remove(engine, "checkout", set_time_zone)
+    engine.dispose()
+
+
+def test_timestamps_are_utc_whatever_the_database_zone(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    non_utc_database_session: None,
+) -> None:
+    add_trade(user_id(), "BTC", "BUY", at(1, hour=23))
+
+    item = get_history(client, auth_headers).json()["items"][0]
+    csv_row = client.get("/orders/history.csv", headers=auth_headers).text.split()[1]
+
+    assert item["created_at"] == "2026-12-01T23:00:00Z"
+    assert csv_row.startswith("2026-12-01T23:00:00+00:00,")
