@@ -1,16 +1,31 @@
-# React + Vite
+# Crypto Portfolio Simulator: frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React single-page app for the simulator. See the [main README](../README.md) for the features, architecture and how to run the whole project.
 
-Currently, two official plugins are available:
+## Layout
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```
+crypto-trading/
+├── api/          API client and data hooks (auth, market, orders, portfolio, wake-up check)
+├── context/      React contexts for the signed-in user and saved preferences
+└── src/
+    ├── pages/    one component per route, each loaded on demand
+    ├── features/ page sections grouped by area (dashboard, market, coin, history, ...)
+    ├── ui/       shared building blocks: layout, tables, modals, KPI strip, price ticker
+    └── lib/      small formatting helpers
+```
 
-## React Compiler
+Every number the app shows (prices, totals, net worth, profit and loss) comes from the API. The frontend only sends what the user chose: a coin and a quantity.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the ESLint configuration
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server on [localhost:5173](http://localhost:5173) |
+| `npm test` | Vitest and Testing Library tests |
+| `npm run lint` | ESLint, failing on any warning |
+| `npm run build` | Production build into `dist/` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Configuration
+
+Copy `.env.example` to `.env.local`. The only setting is `VITE_API_URL`, the address of the API (`http://localhost:8000` locally). Vite reads it at build time.
