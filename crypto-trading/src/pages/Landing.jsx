@@ -26,7 +26,7 @@ const FEATURES = [
   },
   {
     icon: Wallet,
-    title: "Real profit and loss",
+    title: "Profit and loss per position",
     text: "Every holding tracks its average cost, so you see exactly how each position is doing.",
   },
   {
@@ -36,7 +36,7 @@ const FEATURES = [
   },
   {
     icon: LockKeyhole,
-    title: "Safe order handling",
+    title: "No double spending",
     text: "Each order runs in one database transaction with the affected rows locked, so parallel orders can’t overspend.",
   },
 ];
@@ -114,8 +114,8 @@ function Landing() {
             A trading terminal, minus the real money
           </h2>
           <p className="mt-3 max-w-xl text-fg-muted">
-            Everything is calculated on the server from live prices, the same
-            way a real brokerage would.
+            The server prices every order and calculates every balance, in exact
+            decimals.
           </p>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, text }) => (
