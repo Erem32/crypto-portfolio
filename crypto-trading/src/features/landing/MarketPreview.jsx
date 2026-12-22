@@ -19,6 +19,11 @@ function MarketPreview({ coins, loading }) {
           <span className="size-2.5 rounded-full bg-gain/70" />
           <span className="ml-3 text-xs text-fg-subtle">Market · live</span>
         </div>
+        {!loading && coins.length === 0 && (
+          <p className="px-4 py-14 text-center text-sm text-fg-muted">
+            Live prices are temporarily unavailable.
+          </p>
+        )}
         <ul className="divide-y divide-line/70">
           {loading
             ? Array.from({ length: 5 }, (_, i) => (
