@@ -8,6 +8,10 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   async function refreshUser() {
+    if (!localStorage.getItem("access_token")) {
+      setUser(null);
+      return;
+    }
     try {
       const res = await getCurrentUser();
       if (!res.ok) {

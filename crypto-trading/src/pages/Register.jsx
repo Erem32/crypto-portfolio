@@ -35,7 +35,7 @@ export default function Register() {
         setServerError(`Unexpected error (HTTP ${res.status}).`);
         return;
       }
-      navigate("/login");
+      navigate("/login", { state: { registered: true } });
     } catch {
       setServerError("Could not reach the server. Try again in a moment.");
     }

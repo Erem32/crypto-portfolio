@@ -17,7 +17,7 @@ function Dashboard() {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <PerformancePanel />
         <AllocationPanel holdings={holdings} summary={summary} loading={loading} />
-        <PositionsPanel holdings={holdings} loading={loading} />
+        <PositionsPanel holdings={holdings} loading={loading || !summary} />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
           <RecentTrades />
           <MarketMovers />

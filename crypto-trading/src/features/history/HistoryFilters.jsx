@@ -9,7 +9,7 @@ const SIDES = [
   { value: "SELL", label: "Sell" },
 ];
 
-const compactInput = cn(inputClasses, "h-8 text-xs");
+const compactInput = cn(inputClasses, "h-8! text-xs!");
 
 function Label({ htmlFor, children }) {
   return (
