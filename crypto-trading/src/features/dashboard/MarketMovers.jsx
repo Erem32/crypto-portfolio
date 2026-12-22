@@ -43,7 +43,7 @@ function MarketMovers({ className }) {
         <div className="p-4">
           <Skeleton className="h-48" />
         </div>
-      ) : error ? (
+      ) : error && coins.length === 0 ? (
         <p className="px-4 py-6 text-xs text-loss">Market data is unavailable.</p>
       ) : (
         <>

@@ -88,7 +88,7 @@ function Portfolio() {
           }
         />
         <div>
-          {loading ? (
+          {loading || !summary ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 3 }, (_, i) => (
                 <Skeleton key={i} className="h-12" />

@@ -52,10 +52,10 @@ function MarketPage() {
       <Card>
         <CardHeader
           title="Coins"
-          description={coins.length ? `Top ${coins.length} coins by market cap` : "Live prices"}
+          description={coins.length ? `${coins.length} coins, priced in USD` : "Live prices"}
           action={
             <div className="flex w-full items-center gap-2 sm:w-auto">
-              <LiveBadge />
+              {!error && <LiveBadge />}
               <SearchCryptocurrencyInput
                 value={search}
                 onChangeValue={setSearch}
@@ -71,7 +71,7 @@ function MarketPage() {
                 <Skeleton key={i} className="h-12" />
               ))}
             </div>
-          ) : error ? (
+          ) : error && coins.length === 0 ? (
             <div className="p-4">
               <ErrorBanner message="Market data is temporarily unavailable." />
             </div>
