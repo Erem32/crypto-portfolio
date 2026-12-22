@@ -15,7 +15,9 @@ export function useMarket() {
         const res = await apiFetch("/market/");
         if (!res.ok) throw new Error("Failed to fetch market");
         const data = await res.json();
-        if (!cancelled) setCoins(data);
+        if (cancelled) return;
+        setCoins(data);
+        setError(null);
       } catch (err) {
         if (!cancelled) setError(err);
       } finally {
