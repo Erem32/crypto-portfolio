@@ -118,9 +118,10 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
 
    Postgres is published on port 5433 so it doesn't clash with a local install. The API container applies the migrations on start and serves [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
 
-   To run the API outside Docker instead, copy `.env.example` to `.env`, then:
+   To run the API outside Docker instead, copy `.env.example` to `.env` and start only the database:
 
    ```bash
+   docker compose up -d --wait db
    python -m venv .venv
    # Activate .venv: .venv\Scripts\activate on Windows, or source .venv/bin/activate on macOS/Linux
    pip install -r requirements-dev.txt
@@ -168,10 +169,10 @@ flowchart LR
     FE --> M
     M --> API["Render Web Service<br/>Docker build, migrations<br/>run on startup"]
     M --> WEB["Render Static Site<br/>rebuilt when the<br/>frontend changes"]
-    K["Scheduled workflow<br/>weekdays, every 10 min"] -. "GET /health" .-> API
+    K["Scheduled workflow<br/>on weekdays"] -. "GET /health" .-> API
 ```
 
-[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. The free plan puts the API to sleep when idle, so a [scheduled workflow](.github/workflows/keep-awake.yml) pings it during weekday working hours.
+[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. The free plan puts the API to sleep when idle, so a [scheduled workflow](.github/workflows/keep-awake.yml) pings it on weekdays. GitHub often delays or skips scheduled runs, so a visitor can still land on a sleeping API.
 
 ## API
 
