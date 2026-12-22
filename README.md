@@ -2,9 +2,13 @@
 
 [![CI](https://github.com/Erem32/crypto-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Erem32/crypto-portfolio/actions/workflows/ci.yml)
 
-A paper-trading app for cryptocurrencies: start with $10,000 of simulated cash, buy and sell at live CoinGecko prices, and follow your profit and loss in a dense, trading-terminal style interface. FastAPI and PostgreSQL on the backend, React on the frontend.
+A full-stack crypto paper-trading platform with live prices, a trading-terminal interface and $10,000 of virtual cash. The FastAPI and PostgreSQL backend handles money properly: parallel orders can't double-spend, and every balance is stored and calculated as an exact decimal, never a float.
 
-**[Open the live demo](https://crypto-portfolio-1.onrender.com/)**: click **Try the demo** for a fresh account with a starter portfolio, no sign-up needed. The API runs on a free plan and sleeps when idle, so the first request can take up to a minute; the app shows a "starting the server" screen until it answers.
+- **Safe under concurrency:** fire eight $3,000 orders at a $10,000 account at the same moment and exactly three fill, leaving $1,000. A test proves it on every pull request.
+- **The server owns the numbers:** the browser sends a coin and a quantity, and the API sets the price, the balance and the profit and loss.
+- **Tested and deployed:** 80 backend tests on a real PostgreSQL, 55 frontend tests, CI on every pull request and a live deployment on Render and Neon.
+
+**[Open the live demo](https://crypto-portfolio-1.onrender.com/)**: click **Try the demo** and you are trading from your own account, funded with virtual cash, with no sign-up. After a quiet period the API takes up to a minute to wake, and the app shows its progress.
 
 ![Dashboard](docs/screenshots/dashboard.webp)
 
@@ -45,7 +49,7 @@ The browser never talks to the database or to CoinGecko directly: every price, t
 ## Engineering decisions
 
 - **Exact money arithmetic.** Amounts are `Numeric` columns and `Decimal` in Python (2 decimals for USD, 10 for coin quantities), never floats, so totals don't drift by fractions of a cent.
-- **No double spending.** An order locks the user's row and the affected holding with `SELECT ... FOR UPDATE` and changes them in one transaction. A test fires the same order from several threads at once and checks that cash can't go negative and coins can't be oversold.
+- **No double spending.** An order locks the user's row and the affected holding with `SELECT ... FOR UPDATE` and changes them in one transaction. Sells are protected the same way, so coins can't be oversold.
 - **The server calculates, the client displays.** Order prices, net worth, profit and loss, and the daily snapshots are all computed on the server from its own market data; the frontend only sends what the user chose (coin and quantity).
 - **Gentle on the free CoinGecko tier.** Market data is cached for 30 seconds and chart data per coin and range for 1 to 10 minutes. If CoinGecko fails, the API keeps serving the last good data instead of erroring.
 - **Schema changes as migrations.** Every change, from the move to `Numeric` to the trade-history index, is an Alembic migration, applied automatically when the API starts.
@@ -172,7 +176,7 @@ flowchart LR
     K["Scheduled workflow<br/>on weekdays"] -. "GET /health" .-> API
 ```
 
-[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. The free plan puts the API to sleep when idle, so a [scheduled workflow](.github/workflows/keep-awake.yml) pings it on weekdays. GitHub often delays or skips scheduled runs, so a visitor can still land on a sleeping API.
+[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. A [scheduled workflow](.github/workflows/keep-awake.yml) pings the API on weekdays to reduce cold starts; GitHub's timing for scheduled runs is not exact.
 
 ## API
 
