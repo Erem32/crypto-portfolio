@@ -90,6 +90,11 @@ function Login() {
           placeholder="••••••••"
         />
 
+        {location.state?.registered && !serverError && (
+          <p role="status" className="rounded-lg bg-gain-soft px-3 py-2 text-sm text-gain">
+            Account created. Sign in to start trading.
+          </p>
+        )}
         {serverError && (
           <p role="alert" className="rounded-lg bg-loss-soft px-3 py-2 text-sm text-loss">
             {serverError}
