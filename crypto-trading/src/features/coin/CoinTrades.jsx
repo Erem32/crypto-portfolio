@@ -43,8 +43,8 @@ function CoinTrades({ symbol, version }) {
             <tr>
               <Th>Date</Th>
               <Th>Side</Th>
-              <Th align="right">Quantity</Th>
-              <Th align="right">Price</Th>
+              <Th align="right" className="hidden sm:table-cell">Quantity</Th>
+              <Th align="right" className="hidden sm:table-cell">Price</Th>
               <Th align="right">Total</Th>
             </tr>
           </thead>
@@ -55,8 +55,8 @@ function CoinTrades({ symbol, version }) {
                 <Td>
                   <SideBadge side={tx.side} />
                 </Td>
-                <Td align="right" className="num">{formatQty(tx.quantity)}</Td>
-                <Td align="right" className="num">{formatPrice(tx.price_usd)}</Td>
+                <Td align="right" className="num hidden sm:table-cell">{formatQty(tx.quantity)}</Td>
+                <Td align="right" className="num hidden sm:table-cell">{formatPrice(tx.price_usd)}</Td>
                 <Td align="right" className="num text-fg">{formatUSD(tx.total_value_usd)}</Td>
               </Tr>
             ))}
