@@ -89,6 +89,8 @@ class MarketCoin(BaseModel):
     low24hUSD: Amount | None = None
     circulatingSupply: Amount | None = None
     athUSD: Amount | None = None
+    # When CoinGecko last changed this price.
+    updatedAt: UtcDatetime | None = None
 
 
 class ChartPoint(BaseModel):

@@ -1,4 +1,5 @@
-import { formatPrice } from "../../lib/format";
+import { formatDateTime, formatPrice } from "../../lib/format";
+import { oldPricesFrom } from "../../lib/priceAge";
 import Change from "../../ui/Change";
 import CoinIcon from "../../ui/CoinIcon";
 import Skeleton from "../../ui/Skeleton";
@@ -6,6 +7,7 @@ import Sparkline from "../../ui/Sparkline";
 
 /** A small window of the live market, shown beside the hero text. */
 function MarketPreview({ coins, loading }) {
+  const from = oldPricesFrom(coins);
   return (
     <div className="relative">
       <div
@@ -17,7 +19,9 @@ function MarketPreview({ coins, loading }) {
           <span className="size-2.5 rounded-full bg-loss/70" />
           <span className="size-2.5 rounded-full bg-warn/70" />
           <span className="size-2.5 rounded-full bg-gain/70" />
-          <span className="ml-3 text-xs text-fg-subtle">Market · live</span>
+          <span className="ml-3 text-xs text-fg-subtle">
+            Market · {from ? formatDateTime(from) : "live"}
+          </span>
         </div>
         {!loading && coins.length === 0 && (
           <p className="px-4 py-14 text-center text-sm text-fg-muted">

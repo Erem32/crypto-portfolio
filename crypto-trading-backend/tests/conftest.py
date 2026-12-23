@@ -98,7 +98,8 @@ def fake_market(monkeypatch: pytest.MonkeyPatch) -> list[schemas.MarketCoin]:
     coins = list(FAKE_COINS)
     monkeypatch.setattr(market, "fetch_from_coingecko", lambda: coins)
     monkeypatch.setattr(market, "_cached_data", None)
-    monkeypatch.setattr(market, "_cached_at", None)
+    monkeypatch.setattr(market, "_asked_at", None)
+    monkeypatch.setattr(market, "_saved_at", None)
     monkeypatch.setattr(market, "_chart_cache", {})
     return coins
 

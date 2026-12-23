@@ -84,7 +84,7 @@ function Portfolio() {
           description={
             showPortfolioSummary && largest && largestShare !== null
               ? `Largest position: ${largest.symbol}, ${largestShare.toFixed(1)}% of holdings`
-              : "Valued at live market prices"
+              : "Valued at market prices"
           }
         />
         <div>
