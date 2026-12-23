@@ -7,7 +7,7 @@ can't interleave and overspend cash or oversell coins. Locking in the same
 order every time also rules out deadlocks between two orders.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -34,8 +34,19 @@ class AssetNotOwned(OrderError):
 
 
 def to_cents(amount: Decimal) -> Decimal:
-    """Round a dollar amount to whole cents, the way the balance is stored."""
+    """Round the value of something to whole cents, for display."""
     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def cost_in_cents(amount: Decimal) -> Decimal:
+    """What a buyer pays. Rounded up, while a seller's money is rounded down,
+    so an order split into tiny ones never costs less than a single order."""
+    return amount.quantize(CENT, rounding=ROUND_UP)
+
+
+def proceeds_in_cents(amount: Decimal) -> Decimal:
+    """What a seller gets."""
+    return amount.quantize(CENT, rounding=ROUND_DOWN)
 
 
 def _lock_user(db: Session, user_id: int) -> models.Users:
@@ -64,7 +75,7 @@ def buy(
     db: Session, user_id: int, coin: schemas.MarketCoin, quantity: Decimal
 ) -> models.Transaction:
     symbol = coin.symbol.upper()
-    total_value = to_cents(quantity * coin.priceUSD)
+    total_value = cost_in_cents(quantity * coin.priceUSD)
 
     user = _lock_user(db, user_id)
     if user.cash_usd < total_value:
@@ -125,7 +136,7 @@ def sell(
         db.rollback()
         raise InsufficientHolding("Insufficient quantity to sell")
 
-    total_value = to_cents(quantity * unit_price)
+    total_value = proceeds_in_cents(quantity * unit_price)
 
     holding.quantity -= quantity
     if holding.quantity == 0:
