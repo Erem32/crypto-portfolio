@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cn } from "../../lib/cn";
-import { formatPrice, formatQty, formatUSD } from "../../lib/format";
+import { formatDateTime, formatPrice, formatQty, formatUSD } from "../../lib/format";
+import { oldPricesFrom } from "../../lib/priceAge";
 import { Button } from "../../ui/Button";
 import { Card, CardHeader } from "../../ui/Card";
 import { Field } from "../../ui/Field";
@@ -25,6 +26,7 @@ function OrderPanel({ coin, cash, held, onFilled }) {
   const { placeOrder, isSubmitting, error, clearError } = useOrder();
 
   const price = coin.priceUSD;
+  const from = oldPricesFrom([coin]);
   const qty = Number(quantity);
   const valid = Number.isFinite(qty) && qty > 0;
   const total = valid ? qty * price : 0;
@@ -53,7 +55,12 @@ function OrderPanel({ coin, cash, held, onFilled }) {
 
   return (
     <Card>
-      <CardHeader title="Trade" description="Market order at the live price" />
+      <CardHeader
+        title="Trade"
+        description={
+          from ? `Market order at the price from ${formatDateTime(from)}` : "Market order at the live price"
+        }
+      />
       <form className="space-y-4 p-4" onSubmit={handleSubmit}>
         <div role="radiogroup" aria-label="Order side" className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-canvas p-1">
           {SIDES.map(({ value, label }) => {

@@ -43,6 +43,9 @@ def _parse_origins(value: str) -> list[str]:
 
 DATABASE_URL = _normalise_database_url(_require("DATABASE_URL"))
 JWT_SECRET = _require("JWT_SECRET")
+# Optional and free. Without it, CoinGecko counts requests per IP address, and a
+# host shares its address with many other apps.
+COINGECKO_API_KEY = os.getenv("COINGECKO_API_KEY", "").strip()
 # Frontends allowed to call the API from a browser. Defaults to the Vite dev server.
 CORS_ORIGINS = _parse_origins(os.getenv("CORS_ORIGINS", "")) or list(
     DEFAULT_CORS_ORIGINS

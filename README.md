@@ -6,7 +6,7 @@ A full-stack crypto paper-trading platform with live prices, a trading-terminal 
 
 - **Safe under concurrency:** fire eight $3,000 orders at a $10,000 account at the same moment and exactly three fill, leaving $1,000. A test proves it on every pull request.
 - **The server owns the numbers:** the browser sends a coin and a quantity, and the API sets the price, the balance and the profit and loss.
-- **Tested and deployed:** 80 backend tests on a real PostgreSQL, 55 frontend tests, CI on every pull request and a live deployment on Render and Neon.
+- **Tested and deployed:** 89 backend tests with a real PostgreSQL, 58 frontend tests, CI on every pull request and a live deployment on Render and Neon.
 
 **[Open the live demo](https://crypto-portfolio-1.onrender.com/)**: click **Try the demo** and you are trading from your own account, funded with virtual cash, with no sign-up. After a quiet period the API takes up to a minute to wake, and the app shows its progress.
 
@@ -48,10 +48,10 @@ The browser never talks to the database or to CoinGecko directly: every price, t
 
 ## Engineering decisions
 
-- **Exact money arithmetic.** Amounts are `Numeric` columns and `Decimal` in Python (2 decimals for USD, 10 for coin quantities), never floats, so totals don't drift by fractions of a cent.
+- **Exact money arithmetic.** Amounts are `Numeric` columns and `Decimal` in Python (2 decimals for USD, 10 for coin quantities), never floats, so totals don't drift by fractions of a cent. A buyer's cost is rounded up and a seller's money down, so splitting an order into tiny ones never pays.
 - **No double spending.** An order locks the user's row and the affected holding with `SELECT ... FOR UPDATE` and changes them in one transaction. Sells are protected the same way, so coins can't be oversold.
 - **The server calculates, the client displays.** Order prices, net worth, profit and loss, and the daily snapshots are all computed on the server from its own market data; the frontend only sends what the user chose (coin and quantity).
-- **Gentle on the free CoinGecko tier.** Market data is cached for 30 seconds and chart data per coin and range for 1 to 10 minutes. If CoinGecko fails, the API keeps serving the last good data instead of erroring.
+- **Gentle on the free CoinGecko tier.** Market data is cached for 30 seconds and chart data per coin and range for 1 to 10 minutes. If CoinGecko fails, the API keeps serving the last good prices, and the website shows how old they are. A copy in PostgreSQL makes this work right after a restart too ([`market_store.py`](crypto-trading-backend/app/services/market_store.py)).
 - **Schema changes as migrations.** Every change, from the move to `Numeric` to the trade-history index, is an Alembic migration, applied automatically when the API starts.
 - **Fast first load.** Each page is its own JavaScript chunk, and the chart library is only downloaded on pages that draw a chart.
 
@@ -145,12 +145,12 @@ You need Docker, Python 3.12+, Node.js 22 and npm.
 
 ## Tests and checks
 
-The backend has 80 pytest tests that run against a real PostgreSQL database, not mocks or SQLite. The frontend has 55 Vitest and Testing Library tests. Some of the backend tests:
+The backend has 89 pytest tests that run with a real PostgreSQL database, not mocks or SQLite. The frontend has 58 Vitest and Testing Library tests. Some of the backend tests:
 
 - **Concurrency** ([`test_concurrent_orders.py`](crypto-trading-backend/tests/test_concurrent_orders.py)): parallel buys can't overspend cash and parallel sells can't oversell a coin.
 - **Migrations** ([`test_migrations.py`](crypto-trading-backend/tests/test_migrations.py)): the schema built only from Alembic migrations must match the SQLAlchemy models, so a forgotten migration fails CI.
 - **Profit and loss** ([`test_pnl.py`](crypto-trading-backend/tests/test_pnl.py)): average cost, unrealised P&L and the portfolio summary come out as exact decimals.
-- **Market data** ([`test_market.py`](crypto-trading-backend/tests/test_market.py)): caching per coin and range, and serving the last good data when CoinGecko fails.
+- **Market data** ([`test_market.py`](crypto-trading-backend/tests/test_market.py)): caching per coin and range, serving the last good data when CoinGecko fails, also after a restart, and asking only once when many requests arrive together.
 
 One command runs every check: Ruff (lint and format), mypy, pytest, ESLint, Vitest and the production build.
 
@@ -176,7 +176,7 @@ flowchart LR
     K["Scheduled workflow<br/>on weekdays"] -. "GET /health" .-> API
 ```
 
-[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. A [scheduled workflow](.github/workflows/keep-awake.yml) pings the API on weekdays to reduce cold starts; GitHub's timing for scheduled runs is not exact.
+[`render.yaml`](render.yaml) describes both services as a Render Blueprint. Secrets (`DATABASE_URL`, `JWT_SECRET` and the free `COINGECKO_API_KEY`) are set in the Render dashboard, never committed. `CORS_ORIGINS` lists the frontend URLs allowed to call the API, and `VITE_API_URL` tells the frontend build where the API is. A [scheduled workflow](.github/workflows/keep-awake.yml) pings the API on weekdays to reduce cold starts; GitHub's timing for scheduled runs is not exact.
 
 ## API
 
