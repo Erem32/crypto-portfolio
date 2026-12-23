@@ -1,4 +1,8 @@
+import datetime as dt
 import json
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from typing import Any
 
@@ -6,6 +10,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
+from app import schemas
 from app.routers import market
 
 # conftest replaces market.fetch_from_coingecko for every test, so keep a
@@ -47,6 +52,7 @@ def test_fetch_reads_coin_stats_as_decimals(monkeypatch: pytest.MonkeyPatch) -> 
             "low_24h": 49000.2,
             "circulating_supply": 19800000.0,
             "ath": 73750.07,
+            "last_updated": "2026-12-23T20:15:30.123Z",
         },
         {
             "id": "ethereum",
@@ -74,8 +80,137 @@ def test_fetch_reads_coin_stats_as_decimals(monkeypatch: pytest.MonkeyPatch) -> 
     assert btc.low24hUSD == Decimal("49000.2")
     assert btc.circulatingSupply == Decimal("19800000.0")
     assert btc.athUSD == Decimal("73750.07")
+    assert btc.updatedAt == dt.datetime(2026, 12, 23, 20, 15, 30, 123000, dt.UTC)
     assert eth.marketCapUSD is None
     assert eth.athUSD is None
+    assert eth.updatedAt is None
+
+
+@pytest.mark.parametrize(
+    ("key", "headers"), [("", {}), ("my-key", {"x-cg-demo-api-key": "my-key"})]
+)
+def test_the_api_key_is_sent_if_there_is_one(
+    monkeypatch: pytest.MonkeyPatch, key: str, headers: dict[str, str]
+) -> None:
+    fake = FakeCoinGecko(payload=[])
+    monkeypatch.setattr(market.requests, "get", fake)
+    monkeypatch.setattr(market, "COINGECKO_API_KEY", key)
+
+    real_fetch_from_coingecko()
+
+    assert fake.calls[0]["headers"] == headers
+
+
+def refuse() -> list[schemas.MarketCoin]:
+    raise market.HTTPException(status_code=502, detail="Failed to fetch market data")
+
+
+@pytest.fixture
+def restart(monkeypatch: pytest.MonkeyPatch) -> Callable[[], None]:
+    """Forget everything that is only in memory, as a new process would."""
+
+    def forget() -> None:
+        for name in ("_cached_data", "_asked_at", "_saved_at"):
+            monkeypatch.setattr(market, name, None)
+
+    return forget
+
+
+def test_saved_prices_are_used_after_a_restart(
+    client: TestClient,
+    fake_market: list[schemas.MarketCoin],
+    monkeypatch: pytest.MonkeyPatch,
+    restart: Callable[[], None],
+) -> None:
+    exact = schemas.MarketCoin(
+        symbol="SOL",
+        name="Solana",
+        priceUSD=Decimal("0.1234567890123"),
+        change24hPct=Decimal("-0.5"),
+        sparkline=[1.5, 2.0],
+        updatedAt=dt.datetime(2026, 12, 23, 20, 15, tzinfo=dt.UTC),
+    )
+    fake_market.append(exact)
+    before = market.get_market_data()
+
+    restart()
+    monkeypatch.setattr(market, "fetch_from_coingecko", refuse)
+
+    assert market.get_market_data() == before
+    assert market.get_market_data()[-1] == exact
+    # The whole demo works from them: an account, its coins and an order.
+    demo = client.post("/auth/demo").json()
+    headers = {"Authorization": f"Bearer {demo['access_token']}"}
+    order = {"symbol": "ETH", "quantity": "0.1"}
+    assert client.post("/orders/buy", json=order, headers=headers).status_code == 200
+
+
+def test_market_is_502_when_there_never_were_any_prices(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(market, "fetch_from_coingecko", refuse)
+
+    assert client.get("/market/").status_code == 502
+
+
+def test_a_refused_request_is_not_repeated_at_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 1_000_000.0
+    calls = []
+    good = market.fetch_from_coingecko
+
+    def ask() -> list[schemas.MarketCoin]:
+        calls.append(now)
+        return good() if len(calls) == 1 else refuse()
+
+    monkeypatch.setattr(market.time, "time", lambda: now)
+    monkeypatch.setattr(market, "fetch_from_coingecko", ask)
+    first = market.get_market_data()
+
+    now += market.CACHE_TTL_SECONDS + 1
+    assert market.get_market_data() == first
+    assert market.get_market_data() == first
+    assert len(calls) == 2
+
+
+def test_requests_at_the_same_time_ask_coingecko_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+    good = market.fetch_from_coingecko
+
+    def slow() -> list[schemas.MarketCoin]:
+        calls.append(1)
+        time.sleep(0.2)
+        return good()
+
+    monkeypatch.setattr(market, "fetch_from_coingecko", slow)
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda _: market.get_market_data(), range(6)))
+
+    assert len(calls) == 1
+    assert all(answer == answers[0] for answer in answers)
+
+
+def test_the_saved_prices_are_renewed_every_few_minutes(
+    fake_market: list[schemas.MarketCoin], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = 1_000_000.0
+    monkeypatch.setattr(market.time, "time", lambda: now)
+
+    def saved_price_after(seconds: float, price: str) -> Decimal:
+        nonlocal now
+        now += seconds
+        fake_market[0] = fake_market[0].model_copy(update={"priceUSD": Decimal(price)})
+        market.get_market_data()
+        saved = market.market_store.load()
+        assert saved is not None
+        return saved[0].priceUSD
+
+    assert saved_price_after(0, "100") == 100
+    assert saved_price_after(60, "200") == 100
+    assert saved_price_after(market.SAVE_EVERY_SECONDS, "300") == 300
 
 
 def test_fetch_raises_502_when_coingecko_fails(

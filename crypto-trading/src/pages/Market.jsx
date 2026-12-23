@@ -10,8 +10,18 @@ import { Card, CardHeader } from "../ui/Card";
 import ErrorBanner from "../ui/ErrorBanner";
 import SearchCryptocurrencyInput from "../ui/SearchCryptocurrencyInput";
 import Skeleton from "../ui/Skeleton";
+import { formatDateTime } from "../lib/format";
+import { oldPricesFrom } from "../lib/priceAge";
 
-function LiveBadge() {
+function LiveBadge({ coins }) {
+  const from = oldPricesFrom(coins);
+  if (from) {
+    return (
+      <span className="inline-flex items-center rounded-md border border-line bg-canvas px-2 py-1 text-[11px] font-medium text-fg-muted">
+        Prices from {formatDateTime(from)}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2 py-1 text-[11px] font-medium text-fg-muted">
       <span className="relative flex size-1.5">
@@ -55,7 +65,7 @@ function MarketPage() {
           description={coins.length ? `${coins.length} coins, priced in USD` : "Live prices"}
           action={
             <div className="flex w-full items-center gap-2 sm:w-auto">
-              {!error && <LiveBadge />}
+              {!error && <LiveBadge coins={coins} />}
               <SearchCryptocurrencyInput
                 value={search}
                 onChangeValue={setSearch}

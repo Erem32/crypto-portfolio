@@ -115,3 +115,35 @@ def test_symbols_are_matched_the_same_way_for_buy_and_sell(
     assert buy.status_code == 200
     assert sell.status_code == 200
     assert buy.json()["symbol"] == sell.json()["symbol"] == "ETH"
+
+
+def test_tiny_orders_are_never_free(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    # Each one is worth $0.004, which would round to nothing.
+    for _ in range(5):
+        client.post(
+            "/orders/buy",
+            json={"symbol": "BTC", "quantity": "0.00000008"},
+            headers=auth_headers,
+        )
+
+    assert cash(client, auth_headers) == Decimal("9999.95")
+
+
+def test_splitting_a_sale_never_pays_more(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    client.post(
+        "/orders/buy", json={"symbol": "DOGE", "quantity": "1"}, headers=auth_headers
+    )
+    # Each part is worth $0.006. Rounded to the nearest cent, it would pay $0.01.
+    for _ in range(5):
+        response = client.post(
+            "/orders/sell",
+            json={"symbol": "DOGE", "quantity": "0.06"},
+            headers=auth_headers,
+        )
+        assert response.status_code == 200
+
+    assert cash(client, auth_headers) == Decimal("9999.90")

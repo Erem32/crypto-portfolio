@@ -20,8 +20,8 @@ function PositionsPanel({ holdings, loading, className }) {
         title="Positions"
         description={
           rows.length
-            ? `${rows.length} open ${rows.length === 1 ? "position" : "positions"}, prices live`
-            : "Valued at live prices"
+            ? `${rows.length} open ${rows.length === 1 ? "position" : "positions"}, at market prices`
+            : "Valued at market prices"
         }
         action={
           rows.length > 0 && (
